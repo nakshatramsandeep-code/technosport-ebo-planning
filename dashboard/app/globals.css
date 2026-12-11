@@ -33,3 +33,9 @@ tr.click{cursor:pointer}
 .bar{height:8px;background:var(--surface2);border-radius:4px;min-width:60px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
 .doc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 22px 20px}.doc table{width:auto;margin:10px 0}.doc th{cursor:default}.doc code{background:var(--surface2);padding:1px 5px;border-radius:4px}
 @media (max-width:900px){.side{display:none}.shell{display:block}}
+tr.sel td{background:rgba(37,125,224,.14)}tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+td.tot{font-weight:700;background:var(--surface2);position:sticky;bottom:0}
+.barcell{display:inline-flex;align-items:center;gap:8px;justify-content:flex-end}.barcell .bar{width:90px;min-width:90px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.chip{border:1px solid var(--line);border-radius:16px;padding:4px 12px;cursor:pointer;background:var(--surface)}.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.step{display:flex;align-items:baseline;gap:10px;margin:26px 0 4px}.step .n{background:var(--accent);color:#fff;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none}
+.big{font-size:15px;line-height:1.6;max-width:980px}.big b{font-weight:700}

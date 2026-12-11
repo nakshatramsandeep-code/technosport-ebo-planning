@@ -31,17 +31,19 @@ STATUS=['Empty','Low','OK','Extra','No sale','Not stocked yet']; TYPES=['','refi
 RN['k']=RN.Store+'|'+RN.SKU; Rk=RN.set_index('k')
 T['k']=T.Store+'|'+T.SKU
 M=T.merge(RN[['k','keep','need','send','type']].rename(columns={'keep':'p4keep'}),on='k',how='outer')
+H=L[L.Units>0].groupby(['Store','SKU']).Units.sum().rename('hist').reset_index(); H['k']=H.Store+'|'+H.SKU   # all-history units per store-SKU (Apr 2025-Oct 2026)
+M=M.merge(H[['k','hist']],on='k',how='outer')
 miss=M.Store.isna(); M.loc[miss,'Store']=M.loc[miss,'k'].str.split('|').str[0]; M.loc[miss,'SKU']=M.loc[miss,'k'].str.split('|').str[1]
-M[['s_aug','s_sep','s_oct','on_hand','in_transit','p4keep','need','send']]=M[['s_aug','s_sep','s_oct','on_hand','in_transit','p4keep','need','send']].fillna(0)
+M[['s_aug','s_sep','s_oct','on_hand','in_transit','p4keep','need','send','hist']]=M[['s_aug','s_sep','s_oct','on_hand','in_transit','p4keep','need','send','hist']].fillna(0); M['hist']=M['hist'].round()
 M['status']=M.status.fillna('Not stocked yet'); M['type']=M.type.fillna('')
 M['si']=M.status.map({s:i for i,s in enumerate(STATUS)}); M['ti']=M.type.map({'':0,'refill':1,'ranging (new to store)':2}); M['ki']=M.SKU.map(kidx)
 assert M.ki.notna().all(), M[M.ki.isna()].SKU.head()
-cols=['ki','s_aug','s_sep','s_oct','on_hand','in_transit','si','p4keep','need','send','ti']
+cols=['ki','s_aug','s_sep','s_oct','on_hand','in_transit','si','p4keep','need','send','ti','hist']
 size_kb=0
 for s,g in M.groupby('Store'):
     if s not in sid: continue
     g=g.sort_values('send',ascending=False)[cols].astype(int)
-    p=D+f'store/{sid[s]}.json'; open(p,'w').write(json.dumps({'cols':['sku','aug','sep','oct','on_hand','in_transit','status','keep','need','send','type'],'rows':g.values.tolist()},separators=(',',':'))); size_kb+=os.path.getsize(p)/1024
+    p=D+f'store/{sid[s]}.json'; open(p,'w').write(json.dumps({'cols':['sku','aug','sep','oct','on_hand','in_transit','status','keep','need','send','type','hist'],'rows':g.values.tolist()},separators=(',',':'))); size_kb+=os.path.getsize(p)/1024
 print('store files',round(size_kb/1024,1),'MB')
 # ---------------- stores summary ----------------
 dsa=DS.copy(); dsa['months_observed']=18-((dsa.first_sale_month.dt.year-2025)*12+dsa.first_sale_month.dt.month-4)+1
