@@ -19,6 +19,8 @@ python -I -W ignore pipeline/10_export_dashboard.py     # Phase 5: JSON result f
 ```
 Raw files live in `data_raw/` (copies; originals are never edited). Settings (keep window, thresholds) are at the top of each script.
 
+Live dashboard: https://technosport-dashboard.vercel.app
+
 ## Dashboard (Next.js + Plotly, static export)
 ```
 cd dashboard
@@ -28,9 +30,8 @@ npm run build      # static site in dashboard/out (this is what Vercel serves)
 ```
 The site reads only `dashboard/public/data/*.json`, written by `pipeline/10_export_dashboard.py`.
 
-## Before putting it on Vercel
-This is real company data (store names, SKU volumes, stock). Decide whether it may be public, or needs a password,
-anonymised store names or aggregation first. Nothing has been deployed.
+## Public data note
+This is real company data (store names, SKU volumes, stock). The repo and the site were published publicly at the owner's request. If that changes, take them down, or add a password, rename stores or aggregate first.
 
 ## Reports
 `outputs/phase1` to `outputs/phase4`: `PHASE*_REPORT.md`, plus the decision log `outputs/phase1/source_decision_log.md`.
