@@ -8,6 +8,7 @@ Reads outputs/phase7/*, data_clean/dim_sku.parquet, outputs/phase2/store_item_st
 import pandas as pd, numpy as np, json, os
 
 O = 'outputs/phase7/'; DD = 'dashboard/public/data/'; os.makedirs(DD + 'forecast', exist_ok=True)
+FEST = json.load(open(DD + 'festival.json'))['adj']              # calendar-shift festival correction from 21_festival_uplift.py (1.0 = none)
 DAYS = 31; MIN_SKU_FC = 0.5                                   # SKUs forecast below half a unit are not listed one by one (their total is shown)
 R = pd.read_parquet(O + 'options.parquet'); S = pd.read_parquet(O + 'skus.parquet')
 SKm = pd.read_parquet(O + 'sku_monthly.parquet'); SKm.columns = [c if c in ('Store', 'SKU') else int(c) for c in SKm.columns]
@@ -51,7 +52,7 @@ index = []
 for store, g in R.groupby('Store'):
     if store not in sid: continue
     i = int(sid[store]); stock_known = store in stock_stores
-    g = g.copy(); g['fc'] = g.rate * DAYS
+    g = g.copy(); g['fc'] = g.rate * DAYS * FEST
     cats = sorted(g.category.unique(), key=lambda c: -g[g.category == c].fc.sum()); ci = {c: k for k, c in enumerate(cats)}
     # ---- categories (every option, so totals tie to the store forecast)
     cat_rows = []
@@ -77,7 +78,7 @@ for store, g in R.groupby('Store'):
     cols = ['sku', 'style', 'colour', 'size', 'cat', 'forecast', 'last_month', 'avg3', 'hold', 'on_hand', 'in_transit', 'add']
     fc_tot = float(g.fc.sum()); hold = int(S[S.Store == store].planned.sum()); add = int(S[S.Store == store].required.sum()) if stock_known else None
     summ = dict(store=store, id=i, forecast=r1(fc_tot), avg3=r1(g.units_l3.sum() / 3), last_month=r1(g['18'].sum()), change=r1(100 * (fc_tot / (g.units_l3.sum() / 3) - 1)) if g.units_l3.sum() > 0 else None,
-                per_day=r1(g.rate.sum()), hold=hold, add=add, cover_days=r1(hold / g.rate.sum()) if g.rate.sum() > 0 else None, options=int(g.carried.sum()), stock_known=stock_known, stock_unconfirmed=(store == 'TSPL-TUP'),
+                per_day=r1(g.rate.sum() * FEST), fest_adj=FEST, hold=hold, add=add, cover_days=r1(hold / (g.rate.sum() * FEST)) if g.rate.sum() > 0 else None, options=int(g.carried.sum()), stock_known=stock_known, stock_unconfirmed=(store == 'TSPL-TUP'),
                 months_observed=int(info.loc[store, 'months_observed']), cohort=info.loc[store, 'cohort'])
     out = dict(summary=summ, categories=cat_rows, omitted={c: r1(v) for c, v in omitted.items()}, skus=dict(cols=cols, rows=rows))
     open(f'{DD}forecast/{i}.json', 'w').write(json.dumps(out, separators=(',', ':')))

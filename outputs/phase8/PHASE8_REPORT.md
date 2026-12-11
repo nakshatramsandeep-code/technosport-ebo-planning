@@ -13,3 +13,9 @@ Network, next 31 days: forecast 357,060 units against an average of 259,126 a mo
 31 to 33 stores with enough history. A third cutoff is impossible (data starts Apr 2025, so there is no prior year to take the ratio from).
 Reading: at store level the seasonal version is about as good as repeating the last 3 months; at store x style type it is slightly worse. The Dec-Jan winter uplift cannot be tested, so the +37.8% is unproven. The page shows the last-3-month average beside the forecast for that reason.
 Not tested: the broken-size correction and the new-option rule (the back-test omits them), and SKU level.
+
+## Festival uplift (added later)
+Method and results in `pipeline/21_festival_uplift.py`, table in `festival_uplift.csv`, decision D29. Network forecast moves from 357,060 to 361,880 (+1.35%).
+Measured on 10 stores from dated bills: day-of sales ran Christmas 1.56x, New Year Eve 1.46x, Pongal 1.68x, Independence Day 1.57x, Onam 1.48x a normal day. Windows average 1.1x to 1.24x. December's Christmas and New Year add about 5.9% to the month, mostly 22-31 Dec (weekly index 1.11 and 1.22 against 0.97-0.98 earlier), i.e. after the 1-21 Dec restock window.
+That 5.9% is already inside the forecast through last year's seasonal ratio, so it is not added again. Only the Diwali calendar shift (+1.3%) is added.
+Limits: one year, 10 stores, network level only (no per category effect), 2026 dates unconfirmed, one stock-out effect not removed.
