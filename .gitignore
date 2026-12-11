@@ -15,3 +15,5 @@ node_modules/
 out/
 .vercel/
 reference_from_colab/
+!outputs/phase6/
+!outputs/phase6/*

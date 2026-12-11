@@ -21,3 +21,5 @@
 | D16 | Restock window / Keep = 3 weeks CONFIRMED by user (12 Dec 2026). | User | Final |
 | D17 | Phase 3 (incl. extended never-sold-here model) APPROVED by user (12 Dec 2026); Phase 4 started. Phase 4 uses the top-down reconciled h=2 forecast. | User | Final |
 | D18 | Phase 4 APPROVED by user (12 Dec 2026); Phase 5 started. | User | Final |
+| D19 | Glossary published; Phase 5 dashboard live on Vercel; Phase 6 started (12 Dec 2026). | User | Final |
+| D20 | Phase 6 built (lost-sales log, KPI sheet and rules, pilot plan with 6 matched pairs, process map). All targets, rules and pilot thresholds are PROPOSALS; process map marks assumptions (no interview evidence). | Claude | Awaiting user review |

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 720" width="1240" height="720" font-family="Segoe UI, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#555"/></marker></defs>
+<rect width="1240" height="720" fill="#ffffff"/>
+<text x="30" y="36" font-size="22" font-weight="700" fill="#191919">TechnoSport EBO network: current-state replenishment process (as far as the data shows)</text>
+<text x="30" y="58" font-size="13" fill="#666">No interview or process documents were available. Only what the data files prove is drawn as evidence; everything else is an assumption to confirm.</text>
+<rect x="30" y="100" width="210" height="92" rx="10" fill="#e8f1fc" stroke="#257de0" stroke-width="2"/>
+<text x="135.0" y="124" font-size="14" font-weight="700" text-anchor="middle" fill="#191919"><tspan x="135.0" dy="0">Customer buys at</tspan><tspan x="135.0" dy="17">the store</tspan></text>
+<text x="135.0" y="163" font-size="12" text-anchor="middle" fill="#444"><tspan x="135.0" dy="0">Evidenced: 2.2M bill lines</tspan><tspan x="135.0" dy="15">Apr 2025 to Oct 2026</tspan></text>
+<rect x="310" y="100" width="210" height="92" rx="10" fill="#e8f1fc" stroke="#257de0" stroke-width="2"/>
+<text x="415.0" y="124" font-size="14" font-weight="700" text-anchor="middle" fill="#191919"><tspan x="415.0" dy="0">Bill raised at the</tspan><tspan x="415.0" dy="17">store till</tspan></text>
+<text x="415.0" y="163" font-size="12" text-anchor="middle" fill="#444"><tspan x="415.0" dy="0">Bill file: date, store, SKU,</tspan><tspan x="415.0" dy="15">units (no price used)</tspan></text>
+<rect x="590" y="100" width="210" height="92" rx="10" fill="#e8f1fc" stroke="#257de0" stroke-width="2"/>
+<text x="695.0" y="124" font-size="14" font-weight="700" text-anchor="middle" fill="#191919"><tspan x="695.0" dy="0">Monthly sales per</tspan><tspan x="695.0" dy="17">store and SKU</tspan></text>
+<text x="695.0" y="163" font-size="12" text-anchor="middle" fill="#444"><tspan x="695.0" dy="0">The master workbook</tspan><tspan x="695.0" dy="15">(the one sales source)</tspan></text>
+<rect x="870" y="100" width="340" height="92" rx="10" fill="#e8f1fc" stroke="#257de0" stroke-width="2"/>
+<text x="1040.0" y="124" font-size="14" font-weight="700" text-anchor="middle" fill="#191919"><tspan x="1040.0" dy="0">Planning view (this project)</tspan></text>
+<text x="1040.0" y="146" font-size="12" text-anchor="middle" fill="#444"><tspan x="1040.0" dy="0">Diagnosis, forecast, restock list</tspan><tspan x="1040.0" dy="15">Built from sales + stock + warehouse</tspan></text>
+<line x1="240" y1="146" x2="310" y2="146" stroke="#555" stroke-width="2" marker-end="url(#a)"/>
+<line x1="520" y1="146" x2="590" y2="146" stroke="#555" stroke-width="2" marker-end="url(#a)"/>
+<line x1="800" y1="146" x2="870" y2="146" stroke="#555" stroke-width="2" marker-end="url(#a)"/>
+<rect x="310" y="250" width="210" height="92" rx="10" fill="#e8f1fc" stroke="#257de0" stroke-width="2"/>
+<text x="415.0" y="274" font-size="14" font-weight="700" text-anchor="middle" fill="#191919"><tspan x="415.0" dy="0">Stock in stores</tspan><tspan x="415.0" dy="17">and in transit</tspan></text>
+<text x="415.0" y="313" font-size="12" text-anchor="middle" fill="#444"><tspan x="415.0" dy="0">Stock file, 27 Nov 2026:</tspan><tspan x="415.0" dy="15">statuses Store and Transit</tspan></text>
+<rect x="590" y="250" width="210" height="92" rx="10" fill="#e8f1fc" stroke="#257de0" stroke-width="2"/>
+<text x="695.0" y="274" font-size="14" font-weight="700" text-anchor="middle" fill="#191919"><tspan x="695.0" dy="0">Warehouse stock</tspan></text>
+<text x="695.0" y="296" font-size="12" text-anchor="middle" fill="#444"><tspan x="695.0" dy="0">Bagalur (EBO pool), Bhiwandi,</tspan><tspan x="695.0" dy="15">GGN, Kolkata. Warehouse sheet:</tspan><tspan x="695.0" dy="15">Total, Allocated, Available</tspan></text>
+<polyline points="415,250 415,222 930,222 930,192" fill="none" stroke="#555" stroke-width="2" marker-end="url(#a)"/>
+<polyline points="695,250 695,236 1100,236 1100,192" fill="none" stroke="#555" stroke-width="2" marker-end="url(#a)"/>
+<rect x="30" y="420" width="190" height="118" rx="10" fill="#fff1e6" stroke="#e0701f" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="125.0" y="444" font-size="14" font-weight="700" text-anchor="middle" fill="#191919"><tspan x="125.0" dy="0">Someone reviews</tspan><tspan x="125.0" dy="17">stock and sales</tspan></text>
+<text x="125.0" y="483" font-size="12" text-anchor="middle" fill="#444"><tspan x="125.0" dy="0">ASSUMED: who and how often</tspan><tspan x="125.0" dy="15">is unknown</tspan></text>
+<rect x="280" y="420" width="200" height="118" rx="10" fill="#fff1e6" stroke="#e0701f" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="380.0" y="444" font-size="14" font-weight="700" text-anchor="middle" fill="#191919"><tspan x="380.0" dy="0">Decides what to send</tspan><tspan x="380.0" dy="17">and how much</tspan></text>
+<text x="380.0" y="483" font-size="12" text-anchor="middle" fill="#444"><tspan x="380.0" dy="0">ASSUMED: the rule is unknown.</tspan><tspan x="380.0" dy="15">Our &quot;current rule&quot; is a baseline,</tspan><tspan x="380.0" dy="15">not a confirmed company rule</tspan></text>
+<rect x="530" y="420" width="200" height="118" rx="10" fill="#fff1e6" stroke="#e0701f" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="630.0" y="444" font-size="14" font-weight="700" text-anchor="middle" fill="#191919"><tspan x="630.0" dy="0">Warehouse picks</tspan><tspan x="630.0" dy="17">and dispatches</tspan></text>
+<text x="630.0" y="483" font-size="12" text-anchor="middle" fill="#444"><tspan x="630.0" dy="0">ASSUMED order of pools.</tspan><tspan x="630.0" dy="15">Stock levels are evidenced</tspan><tspan x="630.0" dy="15">(Available vs Allocated)</tspan></text>
+<rect x="780" y="420" width="190" height="118" rx="10" fill="#fff1e6" stroke="#e0701f" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="875.0" y="444" font-size="14" font-weight="700" text-anchor="middle" fill="#191919"><tspan x="875.0" dy="0">Goods in transit</tspan></text>
+<text x="875.0" y="466" font-size="12" text-anchor="middle" fill="#444"><tspan x="875.0" dy="0">Status exists in stock file.</tspan><tspan x="875.0" dy="15">Days in transit: unknown</tspan></text>
+<rect x="1030" y="420" width="190" height="118" rx="10" fill="#fff1e6" stroke="#e0701f" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="1125.0" y="444" font-size="14" font-weight="700" text-anchor="middle" fill="#191919"><tspan x="1125.0" dy="0">Store receives and</tspan><tspan x="1125.0" dy="17">puts on shelf</tspan></text>
+<text x="1125.0" y="483" font-size="12" text-anchor="middle" fill="#444"><tspan x="1125.0" dy="0">ASSUMED: delay unknown.</tspan><tspan x="1125.0" dy="15">No delivery dates exist</tspan></text>
+<line x1="220" y1="479" x2="280" y2="479" stroke="#555" stroke-width="2" marker-end="url(#a)"/>
+<line x1="480" y1="479" x2="530" y2="479" stroke="#555" stroke-width="2" marker-end="url(#a)"/>
+<line x1="730" y1="479" x2="780" y2="479" stroke="#555" stroke-width="2" marker-end="url(#a)"/>
+<line x1="970" y1="479" x2="1030" y2="479" stroke="#555" stroke-width="2" marker-end="url(#a)"/>
+<line x1="380" y1="342" x2="160" y2="420" stroke="#555" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<line x1="650" y1="342" x2="610" y2="420" stroke="#555" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<rect x="30" y="612" width="420" height="88" rx="10" fill="#fdecec" stroke="#dc3c3d" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="240.0" y="636" font-size="14" font-weight="700" text-anchor="middle" fill="#191919"><tspan x="240.0" dy="0">Customer asks, item not available,</tspan><tspan x="240.0" dy="17">leaves or buys something else</tspan></text>
+<text x="240.0" y="675" font-size="12" text-anchor="middle" fill="#444"><tspan x="240.0" dy="0">GAP: no record exists. Stock-outs hide demand,</tspan><tspan x="240.0" dy="15">so recorded sales understate true demand</tspan></text>
+<line x1="240" y1="612" x2="140" y2="538" stroke="#555" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<text x="100" y="600" font-size="12" fill="#555" text-anchor="middle">invisible to planners</text>
+<rect x="520" y="612" width="690" height="88" rx="10" fill="#fdecec" stroke="#dc3c3d" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="865.0" y="636" font-size="14" font-weight="700" text-anchor="middle" fill="#191919"><tspan x="865.0" dy="0">Also missing from every file (per the case brief)</tspan></text>
+<text x="865.0" y="658" font-size="12" text-anchor="middle" fill="#444"><tspan x="865.0" dy="0">Prices, deliveries and receipt dates, store opening dates,</tspan><tspan x="865.0" dy="15">stock history, lost sales. So: units only, and &quot;first sale&quot; stands in for opening.</tspan></text>
+<text x="30" y="210" font-size="12" fill="#666">Legend</text>
+<rect x="30" y="232" width="34" height="20" rx="4" fill="#e8f1fc" stroke="#257de0" stroke-width="2"/><text x="74" y="247" font-size="13" fill="#191919">Evidenced by a data file</text>
+<rect x="30" y="262" width="34" height="20" rx="4" fill="#fff1e6" stroke="#e0701f" stroke-width="2" stroke-dasharray="6 4"/><text x="74" y="277" font-size="13" fill="#191919">Assumption: no interview evidence</text>
+<rect x="30" y="292" width="34" height="20" rx="4" fill="#fdecec" stroke="#dc3c3d" stroke-width="2" stroke-dasharray="6 4"/><text x="74" y="307" font-size="13" fill="#191919">Known gap: no record exists</text>
+</svg>
