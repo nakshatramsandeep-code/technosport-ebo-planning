@@ -1,80 +1,137 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import ContribTable from '../../components/ContribTable';
-import { useData, Loading, toObjects } from '../../lib/data'; import { useSkus } from '../../lib/skus'; import { n0, n1 } from '../../lib/format';
+import Plot from '../../components/Plot'; import Kpi from '../../components/Kpi'; import ContribTable from '../../components/ContribTable';
+import { useData, Loading, toObjects } from '../../lib/data'; import { n0, n1, C } from '../../lib/format';
 
-// ---- how a style / SKU is judged: sell-through over Aug–Oct = sold / (sold + on the shelf now) ----
-const GOOD = 0.6, STEADY = 0.35, MIN_STYLE = 10, MIN_SKU = 3;
-const verdictOf = (u3, onHand, min) => { if (u3 < min) return 'Too little data'; const st = u3 / (u3 + onHand); return st >= GOOD ? 'Going well' : st >= STEADY ? 'Steady' : 'Slow'; };
-const VERDICTS = ['Going well', 'Steady', 'Slow', 'Too little data'];
-const ICON = { 'Going well': '▲', Steady: '●', Slow: '▼', 'Too little data': '·' };
-const COLOR = { 'Going well': 'var(--good)', Steady: 'var(--muted)', Slow: 'var(--crit)', 'Too little data': 'var(--muted)' };
-const trendOf = (aug, sep, oct) => { const base = (aug + sep) / 2; if (base === 0) return oct > 0 ? 'New' : '–'; const r = oct / base; return r >= 1.2 ? '▲ Rising' : r <= 0.8 ? '▼ Falling' : '● Flat'; };
-const Verdict = ({ v }) => <span style={{ color: COLOR[v], fontWeight: 600, whiteSpace: 'nowrap' }}>{ICON[v]} {v}</span>;
+const SIZE_ORDER = ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '06Y', '08Y', '10Y', '12Y', '14Y', '28', '30', '32', '34', '36', '38', 'FSE', 'Size unknown'];
+const so = s => { const i = SIZE_ORDER.indexOf(s); return i < 0 ? 99 : i; };
+const toObj = t => t.rows.map(r => Object.fromEntries(t.cols.map((c, i) => [c, r[i]])));
+const topSizes = (curve, k = 3) => [...(curve || [])].sort((a, b) => b[1] - a[1]).slice(0, k).map(([s, v]) => `${s} ${Math.round(v)}%`).join(' · ');
+const MV = { Fast: 'mv-fast', Medium: 'mv-medium', Slow: 'mv-slow' };
+const Move = ({ v }) => <span className={MV[v] || ''}>{v === 'Fast' ? '▲ ' : v === 'Slow' ? '▼ ' : v === 'Medium' ? '● ' : ''}{v}</span>;
+const Dir = ({ v }) => <span className={v === 'Growing' ? 'dir-up' : v === 'Declining' || v === 'Stopped selling' ? 'dir-down' : ''}>{v === 'Growing' ? '▲ ' : v === 'Declining' ? '▼ ' : v === 'Flat' ? '● ' : ''}{v}</span>;
+const Step = ({ n, children }) => <div className="step"><span className="n">{n}</span><h2 style={{ margin: 0 }}>{children}</h2></div>;
 
-/** Group rows by a key and add totals, share of the parent, sell-through, trend and verdict. */
-function group(items, keyFn, unitsOf, min) {
-  const m = new Map();
-  for (const it of items) { const k = keyFn(it); let g = m.get(k); if (!g) { g = { name: k, units: 0, u3: 0, aug: 0, sep: 0, oct: 0, on_hand: 0, transit: 0, need: 0, send: 0, n: 0 }; m.set(k, g); }
-    g.units += unitsOf(it); g.u3 += it.u3; g.aug += it.aug; g.sep += it.sep; g.oct += it.oct; g.on_hand += it.on_hand; g.transit += it.transit; g.need += it.need; g.send += it.send; g.n++; }
-  const rows = [...m.values()].filter(g => g.units > 0 || g.need > 0); const tot = rows.reduce((a, g) => a + g.units, 0);
-  rows.forEach(g => { g.share = tot ? g.units / tot * 100 : 0; g.sell_through = g.u3 + g.on_hand > 0 ? g.u3 / (g.u3 + g.on_hand) * 100 : null; g.trend = trendOf(g.aug, g.sep, g.oct); g.verdict = verdictOf(g.u3, g.on_hand, min); });
-  return { rows, total: rows.reduce((a, g) => ({ units: a.units + g.units, on_hand: a.on_hand + g.on_hand, transit: a.transit + g.transit, need: a.need + g.need, send: a.send + g.send }), { units: 0, on_hand: 0, transit: 0, need: 0, send: 0 }) };
+function Shares({ names, sold, plan, height, soldName = 'Sold, last 3 months', planName = 'Units to hold (plan)' }) {
+  const lab = v => n1(v) + '%';
+  return <Plot height={height} layout={{ barmode: 'group', bargap: 0.35, bargroupgap: 0.08, margin: { l: 170, r: 56, t: 8, b: 56 }, xaxis: { ticksuffix: '%', rangemode: 'tozero' }, yaxis: { autorange: 'reversed', automargin: true }, legend: { orientation: 'h', y: -0.18 } }}
+    data={[{ type: 'bar', orientation: 'h', y: names, x: sold, name: soldName, marker: { color: C.blue }, text: sold.map(lab), textposition: 'outside', cliponaxis: false, hovertemplate: '%{y}<br>' + soldName + ': %{x:.1f}%<extra></extra>' },
+           { type: 'bar', orientation: 'h', y: names, x: plan, name: planName, marker: { color: C.orange }, text: plan.map(lab), textposition: 'outside', cliponaxis: false, hovertemplate: '%{y}<br>' + planName + ': %{x:.1f}%<extra></extra>' }]} />;
 }
 
-function StoreView({ store, skus, period }) {
-  const s = useData(`store/${store.id}.json`);
-  const [cat, setCat] = useState(null); const [style, setStyle] = useState(null); const [vStyle, setVStyle] = useState('All'); const [vSku, setVSku] = useState('All');
-  const items = useMemo(() => s.data ? s.data.rows.map(r => { const it = skus.items[r[0]]; return { cat: it.cat, style: it.style, colour: it.colour, size: it.size, sku: it.sku, aug: r[1], sep: r[2], oct: r[3], u3: r[1] + r[2] + r[3], on_hand: r[4], transit: r[5], need: r[8], send: r[9], hist: r[11] }; }) : [], [s.data, skus]);
-  const unitsOf = period === '3m' ? (it => it.u3) : (it => it.hist); const plabel = period === '3m' ? 'in the last 3 months (Aug–Oct 2026)' : 'over all history (Apr 2025–Oct 2026)';
-  const cats = useMemo(() => group(items, it => it.cat, unitsOf, MIN_STYLE), [items, period]);
-  const styles = useMemo(() => cat ? group(items.filter(it => it.cat === cat), it => it.style, unitsOf, MIN_STYLE) : null, [items, cat, period]);
-  const skuRows = useMemo(() => { if (!style) return null; const g = items.filter(it => it.cat === cat && it.style === style); const tot = g.reduce((a, it) => a + unitsOf(it), 0);
-    const rows = g.filter(it => unitsOf(it) > 0 || it.need > 0).map(it => ({ ...it, units: unitsOf(it), share: tot ? unitsOf(it) / tot * 100 : 0, sell_through: it.u3 + it.on_hand > 0 ? it.u3 / (it.u3 + it.on_hand) * 100 : null, trend: trendOf(it.aug, it.sep, it.oct), verdict: verdictOf(it.u3, it.on_hand, MIN_SKU) }));
-    rows.sort((a, b) => b.units - a.units); rows.forEach((r, i) => { r.rank = i + 1; }); return { rows, total: rows.reduce((a, r) => ({ units: a.units + r.units, on_hand: a.on_hand + r.on_hand, transit: a.transit + r.transit, need: a.need + r.need, send: a.send + r.send }), { units: 0, on_hand: 0, transit: 0, need: 0, send: 0 }) }; }, [items, cat, style, period]);
-  if (!s.data) return <Loading s={s} />;
-  const pickCat = r => { setCat(r.name); setStyle(null); setVStyle('All'); }; const pickStyle = r => { setStyle(r.name); setVSku('All'); };
-  const common = [{ key: 'on_hand', label: 'On shelf now', num: true, fmt: n0 }, { key: 'transit', label: 'In transit', num: true, fmt: n0 }, { key: 'need', label: 'Units required 1–21 Dec', num: true, fmt: n0 }, { key: 'send', label: 'Warehouse can send', num: true, fmt: n0 }];
-  const catCols = [{ key: 'name', label: 'Category' }, { key: 'units', label: 'Units sold', num: true, fmt: n0 }, { key: 'share', label: '% of this store', num: true, bar: true, fmt: v => n1(v) + '%' }, ...common];
-  const styleCols = [{ key: 'name', label: 'Style' }, { key: 'units', label: 'Units sold', num: true, fmt: n0 }, { key: 'share', label: '% of category', num: true, bar: true, fmt: v => n1(v) + '%' },
-    { key: 'verdict', label: 'How it is going', render: v => <Verdict v={v} /> }, { key: 'sell_through', label: 'Sell-through', num: true, fmt: v => v == null ? '' : Math.round(v) + '%' }, { key: 'trend', label: 'Trend' }, ...common];
-  const skuCols = [{ key: 'rank', label: '#', num: true }, { key: 'sku', label: 'SKU' }, { key: 'colour', label: 'Colour' }, { key: 'size', label: 'Size' }, { key: 'units', label: 'Units sold', num: true, fmt: n0 }, { key: 'share', label: '% of style', num: true, bar: true, fmt: v => n1(v) + '%' },
-    { key: 'verdict', label: 'How it is going', render: v => <Verdict v={v} />, exportGet: r => r.verdict }, { key: 'sell_through', label: 'Sell-through', num: true, fmt: v => v == null ? '' : Math.round(v) + '%' }, ...common];
-  const sv = styles ? VERDICTS.reduce((a, v) => ({ ...a, [v]: styles.rows.filter(r => r.verdict === v).length }), {}) : {};
-  const ku = skuRows ? VERDICTS.reduce((a, v) => ({ ...a, [v]: skuRows.rows.filter(r => r.verdict === v).length }), {}) : {};
-  const Chips = ({ counts, v, set }) => <div className="chips">{['All', ...VERDICTS].map(x => <span key={x} className={'chip' + (v === x ? ' on' : '')} onClick={() => set(x)}>{x}{x === 'All' ? '' : ` (${counts[x] || 0})`}</span>)}</div>;
-  const unitsStore = cats.total.units;
+function StorePlan({ id, rules }) {
+  const s = useData(`plan/${id}.json`);
+  const [gi, setG] = useState(null); const [ti, setT] = useState(null); const [oi, setO] = useState(null); const [mv, setMv] = useState('All'); const [showDropped, setShowDropped] = useState(false);
+  useEffect(() => { setG(null); setT(null); setO(null); }, [id]);
+  const d = s.data;
+  const opts = useMemo(() => d ? toObj(d.options).map(o => ({ ...o, key: o.style + '|' + o.colour })) : [], [d]);
+  const dropped = useMemo(() => d ? toObj(d.dropped).map(o => ({ ...o, key: o.style + '|' + o.colour })) : [], [d]);
+  if (!d) return <Loading s={s} />;
+  const S = d.summary, groups = d.groups, types = d.types;
+  const g = gi != null ? groups[gi] : null; const gTypes = gi != null ? types.filter(t => t.g === gi) : [];
+  const t = ti != null ? types[ti] : null;
+  const gPlan = g ? g.plan : 0;
+  // colours: for the chosen style type, else summed over the group's style types (top 10 of each)
+  const colours = (() => { const src = t ? [t] : gTypes; const m = {}; src.forEach(x => x.colours.forEach(([c, u]) => { m[c] = (m[c] || 0) + u; })); const arr = Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 10); const tot = src.reduce((a, x) => a + x.sold, 0); return { arr, tot }; })();
+  const sizeCols = [...new Set(gTypes.flatMap(x => x.curve.map(c => c[0])))].sort((a, b) => so(a) - so(b));
+  const curveMax = Math.max(1, ...gTypes.flatMap(x => x.curve.map(c => c[1])));
+  const tOpts = t ? opts.filter(o => o.t === ti && (mv === 'All' || o.movement === mv)) : [];
+  const tDropped = t ? dropped.filter(o => o.t === ti) : [];
+  const opt = oi != null ? opts.find(o => o.key === oi) : null;
+  const top = groups[0];
+  const thin = S.months_observed < 6;
+  const fcUp = S.sold_per_day > 0 ? Math.round((S.forecast_per_day / S.sold_per_day - 1) * 100) : 0;
+
+  const groupCols = [{ key: 'g', label: 'Group' }, { key: 'sold', label: 'Sold, last 3 months', num: true, fmt: n0 }, { key: 'plan', label: 'Units to hold', num: true, fmt: n0 }, { key: 'options', label: 'Options carried', num: true, fmt: n0 },
+    { key: 'on_hand', label: 'On shelf + in transit', num: true, fmt: n0 }, { key: 'required', label: 'Units required', num: true, fmt: n0 }];
+  const typeCols = [{ key: 't', label: 'Style type' }, { key: 'sold', label: 'Sold, last 3 months', num: true, fmt: n0 }, { key: 'top', label: 'Top sizes (this store)' }, { key: 'plan', label: 'Units to hold', num: true, fmt: n0 },
+    { key: 'options', label: 'Options carried', num: true, fmt: n0 }, { key: 'required', label: 'Units required', num: true, fmt: n0 }];
+  const typeRows = gTypes.map(x => ({ ...x, i: types.indexOf(x), top: topSizes(x.curve) }));
+  const optCols = [{ key: 'style', label: 'Style' }, { key: 'colour', label: 'Colour' }, { key: 'movement', label: 'Moves', render: v => <Move v={v} /> }, { key: 'direction', label: 'Direction', render: v => <Dir v={v} /> }, { key: 'pattern', label: 'Sales pattern' },
+    { key: 'sold_3m', label: 'Sold, last 3 months', num: true, fmt: n0 }, { key: 'plan', label: 'Units to hold', num: true, fmt: n0 }, { key: 'split', label: 'Split by size', get: o => o.sizes.map(z => `${z[0]} ${z[1]}`).join(' · ') },
+    { key: 'required', label: 'Units required', num: true, fmt: n0 }];
+  const optRows = tOpts.map(o => ({ ...o, split: o.sizes.map(z => `${z[0]} ${z[1]}`).join(' · '), hero_t: o.hero ? 'Hero' : '' }));
+  const skuCols = [{ key: 'size', label: 'Size' }, { key: 'sku', label: 'SKU' }, { key: 'plan', label: 'Units to hold', num: true, fmt: n0 }, { key: 'on_hand', label: 'On shelf now', num: true, fmt: n0 }, { key: 'in_transit', label: 'In transit', num: true, fmt: n0 }, { key: 'required', label: 'Units required', num: true, fmt: n0 }];
+  const skuRows = opt ? opt.sizes.map(z => ({ size: z[0], plan: z[1], on_hand: z[2], in_transit: z[3], required: z[4], sku: z[5] })) : [];
+  const mvCount = k => t ? opts.filter(o => o.t === ti && (k === 'All' || o.movement === k)).length : 0;
+
   return (<div>
-    <p className="big"><b>{store.Store}</b> sold <b>{n0(unitsStore)} units</b> {plabel}{period === '3m' ? <>, <b>{n1(store.share_units_3m)}%</b> of the whole network</> : null}. For <b>1–21 Dec</b> this store needs <b>{n0(cats.total.need)} units</b> to be stocked as its history suggests; the warehouses can send <b>{n0(cats.total.send)}</b> of those now.</p>
-    <div className="step"><span className="n">1</span><h2 style={{ margin: 0 }}>Which categories contribute most in this store</h2></div>
-    <p className="sub">Click a category to see its styles. Sorted by units sold; click any heading to sort differently.</p>
-    <ContribTable columns={catCols} rows={cats.rows} rowKey="name" selected={cat} onSelect={pickCat} defaultSort={{ key: 'units', dir: 'desc' }} totals={{ name: 'Total', ...cats.total, share: 100 }} exportName={`${store.Store}_categories`.replace(/\W+/g, '_')} maxHeight={420} />
-    {cat && styles && <><div className="step"><span className="n">2</span><h2 style={{ margin: 0 }}>Styles in {cat}</h2></div>
-      <p className="sub">Which styles carry the category and which are going well. <b>How it is going</b> uses sell-through over Aug–Oct = units sold ÷ (units sold + units on the shelf now): <b>Going well</b> 60% or more, <b>Steady</b> 35–60%, <b>Slow</b> under 35%, and "Too little data" below {MIN_STYLE} units. <b>Trend</b> compares October with the average of Aug and Sep. These cut-offs are my proposal.</p>
-      <Chips counts={sv} v={vStyle} set={setVStyle} />
-      <ContribTable columns={styleCols} rows={styles.rows.filter(r => vStyle === 'All' || r.verdict === vStyle)} rowKey="name" selected={style} onSelect={pickStyle} defaultSort={{ key: 'units', dir: 'desc' }} totals={vStyle === 'All' ? { name: 'Total', ...styles.total, share: 100 } : null} exportName={`${store.Store}_${cat}_styles`.replace(/\W+/g, '_')} maxHeight={460} /></>}
-    {cat && style && skuRows && <><div className="step"><span className="n">3</span><h2 style={{ margin: 0 }}>SKUs of style {style} ({cat})</h2></div>
-      <p className="sub">Each row is one colour and size. <b>Units required</b> = the units this store should receive for 1–21 Dec so it holds what its sales history suggests, minus what is already on the shelf and in transit. SKUs that sold out ("Going well" with 0 on the shelf) are the first to restock.</p>
-      <Chips counts={ku} v={vSku} set={setVSku} />
-      <ContribTable columns={skuCols} rows={skuRows.rows.filter(r => vSku === 'All' || r.verdict === vSku)} rowKey="sku" defaultSort={{ key: 'units', dir: 'desc' }} totals={vSku === 'All' ? { sku: 'Total', ...skuRows.total, share: 100 } : null} exportName={`${store.Store}_${style}_skus`.replace(/\W+/g, '_')} maxHeight={520} />
-      <div className="note">For style <b>{style}</b> this store needs <b>{n0(skuRows.total.need)} units</b> in total; the warehouses can send <b>{n0(skuRows.total.send)}</b> now.</div></>}
+    <div className="grid g4" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))" }}>
+      <Kpi label="Options to carry" value={n0(S.options_carried)} note={`${n0(S.carried_hero)} are in hero styles · an option = one style in one colour`} />
+      <Kpi label="Units to hold (60 days)" value={n0(S.planned_units)} note={`about ${n1(S.planned_days)} days of expected sales`} />
+      <Kpi label="On shelf + in transit" value={n0(S.on_hand_in_plan)} note="for those same SKUs, 27 Nov stock" />
+      <Kpi label="Units required" value={n0(S.required)} note="to hold − shelf − transit, SKU by SKU" />
+      <Kpi label="Valid options" value={n0(S.valid_share) + '%'} note="have L, XL and M or 2XL planned" />
+    </div>
+    <p className="big" style={{ marginTop: 14 }}><b>{S.store}</b> sold <b>{n0(S.sold_3m)} units</b> in Aug–Oct 2026 (about {n0(S.sold_per_day)} a day). Expected demand for the coming months is about <b>{n0(S.forecast_per_day)} a day</b> ({fcUp >= 0 ? '+' : ''}{fcUp}% on the last 3 months, from last year's winter pattern and missing-size correction).
+      The plan holds <b>{n0(S.planned_units)} units</b> across <b>{n0(S.options_carried)} options</b>; another {n0(S.eligible_dropped)} qualify but do not fit in 60 days of stock.</p>
+    {thin && <div className="note">This store has only {S.months_observed} month(s) of sales history (first sale {S.first_sale}, used as a proxy for opening). Treat its plan as indicative.</div>}
+    {S.stock_unconfirmed && <div className="note">The stock-to-store match for this store is unconfirmed, so "units required" may be off.</div>}
+
+    <Step n={1}>Where this store's units go</Step>
+    <p className="section-note">Blue is what the store sold in the last 3 months; orange is what the plan says to hold. A bigger orange bar than blue means the plan puts more here (for example winter lines). <b>Click a group</b> to go deeper.</p>
+    <Shares names={groups.map(x => x.g)} sold={groups.map(x => x.sold_share)} plan={groups.map(x => x.plan_share)} height={Math.max(220, groups.length * 62 + 70)} />
+    <ContribTable columns={groupCols} rows={groups} rowKey="g" selected={g && g.g} onSelect={r => { setG(groups.indexOf(r)); setT(null); setO(null); }} defaultSort={{ key: 'sold', dir: 'desc' }}
+      totals={{ g: 'Total', sold: groups.reduce((a, x) => a + x.sold, 0), plan: S.planned_units, options: S.options_carried, on_hand: S.on_hand_in_plan, required: S.required }} exportName={`${S.store}_groups`.replace(/\W+/g, '_')} maxHeight={340} />
+
+    {g && <>
+      <Step n={2}>{g.g}: style types, colours and sizes</Step>
+      <p className="section-note">{g.g} is {n1(g.sold_share)}% of what this store sells. Its biggest style type is <b>{gTypes[0] ? gTypes[0].t : ''}</b> ({gTypes[0] ? n1(gTypes[0].share_of_group) : ''}% of the group).
+        <b> Click a style type</b> (in the table or the size grid) to see its options.</p>
+      <div className="two">
+        <div><h3 style={{ margin: '4px 0' }}>Share of {g.g} by style type</h3>
+          <Shares names={gTypes.map(x => x.t)} sold={gTypes.map(x => x.share_of_group)} plan={gTypes.map(x => gPlan ? 100 * x.plan / gPlan : 0)} height={Math.max(220, gTypes.length * 56 + 70)} soldName="Sold (share of group)" planName="Units to hold (share of group)" /></div>
+        <div><h3 style={{ margin: '4px 0' }}>Top colours{t ? ` in ${t.t}` : ` in ${g.g}`}</h3>
+          <Plot height={Math.max(220, colours.arr.length * 34 + 70)} layout={{ margin: { l: 56, r: 56, t: 8, b: 40 }, xaxis: { rangemode: 'tozero' }, yaxis: { autorange: 'reversed', automargin: true } }}
+            data={[{ type: 'bar', orientation: 'h', y: colours.arr.map(a => a[0]), x: colours.arr.map(a => a[1]), marker: { color: C.blue }, text: colours.arr.map(a => colours.tot ? n1(100 * a[1] / colours.tot) + '%' : ''), textposition: 'outside', cliponaxis: false, hovertemplate: '%{y}: %{x:,.0f} units<extra></extra>' }]} />
+          <div className="sub" style={{ marginTop: -6 }}>Units sold in the last 3 months by colour code (colour names are not in the data). % is of {t ? t.t : g.g}.</div></div>
+      </div>
+      <h3 style={{ margin: '18px 0 4px' }}>Which sizes sell, by style type (this store, last 6 months)</h3>
+      <p className="section-note">Share of units sold in each size. The three biggest sizes per row are bold and ranked. This replaces a fixed "M and L" rule with what this store actually sells.</p>
+      <div className="tablewrap"><table className="sizegrid"><thead><tr><th style={{ textAlign: 'left' }}>Style type</th>{sizeCols.map(z => <th key={z}>{z}</th>)}</tr></thead>
+        <tbody>{typeRows.map(r => { const rank = [...r.curve].sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]); return (
+          <tr key={r.i} className={ti === r.i ? 'sel' : ''}><td className="lab" onClick={() => { setT(r.i); setO(null); }}>{r.t}</td>
+            {sizeCols.map(z => { const c = r.curve.find(x => x[0] === z); const v = c ? c[1] : 0; const k = rank.indexOf(z);
+              return <td key={z} className="c" style={{ background: v ? `rgba(37,125,224,${Math.min(0.75, 0.08 + 0.75 * v / curveMax)})` : 'transparent', color: v / curveMax > 0.55 ? '#fff' : 'inherit' }}>
+                {v ? (k >= 0 ? <b>{Math.round(v)}%<span className="rank">#{k + 1}</span></b> : Math.round(v) + '%') : ''}</td>; })}</tr>); })}</tbody></table></div>
+      <ContribTable columns={typeCols} rows={typeRows} rowKey="i" selected={ti} onSelect={r => { setT(r.i); setO(null); }} defaultSort={{ key: 'sold', dir: 'desc' }} exportName={`${S.store}_${g.g}_styletypes`.replace(/\W+/g, '_')} maxHeight={320} />
+    </>}
+
+    {t && <>
+      <Step n={3}>{t.t} options (style + colour)</Step>
+      <p className="section-note">Options this store should carry in <b>{t.t}</b>, best first. <b>Moves</b>: Fast options make the top 60% of the store's expected units, Medium the next 30%, Slow the last 10%.
+        <b> Units to hold</b> = expected daily sales × days on hand (90 for hero styles, 30–45 for the rest, at least 8), then split across sizes by this store's size mix. <b>Click an option</b> to see its SKUs.</p>
+      <div className="chips">{['All', 'Fast', 'Medium', 'Slow'].map(k => <span key={k} className={'chip' + (mv === k ? ' on' : '')} onClick={() => setMv(k)}>{k} ({mvCount(k)})</span>)}</div>
+      <ContribTable columns={optCols} rows={optRows} rowKey="key" selected={oi} onSelect={r => setO(r.key)} defaultSort={{ key: 'plan', dir: 'desc' }} exportName={`${S.store}_${t.t}_options`.replace(/\W+/g, '_')} maxHeight={480}
+        totals={mv === 'All' ? { style: 'Total', sold_3m: tOpts.reduce((a, o) => a + (o.sold_3m || 0), 0), plan: tOpts.reduce((a, o) => a + o.plan, 0), required: tOpts.reduce((a, o) => a + (o.required || 0), 0) } : null} />
+      {tDropped.length > 0 && <details className="how" open={showDropped} onToggle={e => setShowDropped(e.target.open)}><summary>{tDropped.length} more {t.t} options qualify (sell fast enough) but do not fit in 60 days of stock</summary>
+        <ContribTable columns={[{ key: 'style', label: 'Style' }, { key: 'colour', label: 'Colour' }, { key: 'movement', label: 'Moves', render: v => <Move v={v} /> }, { key: 'direction', label: 'Direction', render: v => <Dir v={v} /> }, { key: 'sold_3m', label: 'Sold, last 3 months', num: true, fmt: n0 }, { key: 'would_plan', label: 'Would hold', num: true, fmt: n0 }]}
+          rows={tDropped} rowKey="key" defaultSort={{ key: 'sold_3m', dir: 'desc' }} maxHeight={320} exportName={`${S.store}_${t.t}_dropped`.replace(/\W+/g, '_')} /></details>}
+    </>}
+
+    {opt && <>
+      <Step n={4}>SKUs of {opt.style} · {opt.colour}</Step>
+      <p className="section-note">{opt.desc}. Planned {opt.plan} units, {opt.hero ? 'a hero style, ' : ''}{opt.pattern.toLowerCase()} sales, {opt.direction.toLowerCase()}. Forecast {n1(opt.rate_day * 30)} units a month (based on {opt.rate_basis}; seasonal factor {opt.season}).</p>
+      <ContribTable columns={skuCols} rows={skuRows} rowKey="sku" defaultSort={null} maxHeight={320} totals={{ size: 'Total', plan: skuRows.reduce((a, z) => a + z.plan, 0), on_hand: skuRows.reduce((a, z) => a + (z.on_hand || 0), 0), in_transit: skuRows.reduce((a, z) => a + (z.in_transit || 0), 0), required: skuRows.reduce((a, z) => a + (z.required || 0), 0) }} exportName={`${S.store}_${opt.style}_${opt.colour}_skus`.replace(/\W+/g, '_')} />
+    </>}
+
+    <details className="how"><summary>How this plan is calculated (company rules used)</summary>
+      <div className="tablewrap"><table><tbody>{rules.map(([a, b], i) => <tr key={i}><td>{a}</td><td>{String(b)}</td></tr>)}</tbody></table></div>
+      <p className="sub">Method: TechnoSport EBO Store Stock Planning Method (14 steps), run on this store's own sales. Units only; there is no price, area or stock history in the data.</p></details>
   </div>);
 }
 
 export default function Stores() {
-  const s = useData('stores.json'); const k = useSkus(); const [id, setId] = useState(''); const [period, setPeriod] = useState('3m');
+  const s = useData('stores.json'); const p = useData('plan_params.json'); const [id, setId] = useState('');
   useEffect(() => { const q = new URLSearchParams(window.location.search).get('store'); if (q != null) setId(q); }, []);
   const stores = useMemo(() => s.data ? toObjects(s.data).sort((a, b) => a.Store.localeCompare(b.Store)) : [], [s.data]);
-  if (!s.data || !k.v) return <Loading s={s} />;
+  if (!s.data) return <Loading s={s} />;
   const store = stores.find(x => String(x.id) === String(id));
   return (<div>
     <h1>Stores</h1>
-    <p className="sub">Pick a store. Then go down Category › Style › SKU to see what contributes, how each is going, and how many units this store needs.</p>
-    <div className="tools">
-      <select value={id} onChange={e => setId(e.target.value)} style={{ minWidth: 300, fontSize: 15, padding: '8px 10px' }}><option value="">Select a store ({stores.length})…</option>{stores.map(x => <option key={x.id} value={x.id}>{x.Store}</option>)}</select>
-      <span style={{ color: 'var(--muted)' }}>Contribution based on:</span>
-      <span className={'chip' + (period === '3m' ? ' on' : '')} onClick={() => setPeriod('3m')}>Last 3 months</span><span className={'chip' + (period === 'all' ? ' on' : '')} onClick={() => setPeriod('all')}>All history</span>
-    </div>
-    {store ? <StoreView key={store.id} store={store} skus={k.v} period={period} /> : <div className="note">Select a store above to begin.</div>}
+    <p className="sub">Pick a store to see what it should carry, in which colours and sizes, and how many units it needs. Everything comes from that store's own past sales.</p>
+    <div className="tools"><select value={id} onChange={e => { setId(e.target.value); history.replaceState(null, '', e.target.value ? `?store=${e.target.value}` : location.pathname); }} style={{ minWidth: 320, fontSize: 15, padding: '8px 10px' }}>
+      <option value="">Select a store ({stores.length})…</option>{stores.map(x => <option key={x.id} value={x.id}>{x.Store}</option>)}</select></div>
+    {store ? <StorePlan key={store.id} id={store.id} rules={p.data ? p.data.rules : []} /> : <div className="note">Select a store above to begin.</div>}
   </div>);
 }
