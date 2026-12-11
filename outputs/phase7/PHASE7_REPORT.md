@@ -20,7 +20,7 @@ The method document (Dec 12, 2026) was written for HSR EBO as a worked example. 
 The data side matches exactly (same units, ADI and CV² agree with the Store Colour file to 0.005, demand pattern agrees on 100% of 48,584 options). The method side is close but not identical: the document leaves a few rules open, so three readings were tested and the closest kept (decision log D22 to D24). Remaining gaps are 5 to 20% on counts and 7% on planned units.
 
 ## What the plan says across the network
-Carried options, planned units and required units are in `store_plan_summary.csv`. Every store's planned stock is about 61 to 62 days of expected demand, except very new stores where too few options qualify (for example TSPL DHARMAPURI EBO, 1 month of sales, 29 days).
+Network: 35,139 options carried, 706,463 units to hold, 485,911 units required against 294,355 already on shelf or in transit for those SKUs. Per-store figures are in `store_plan_summary.csv`. Planned stock is about 61 to 62 days of demand for most stores; 4 very new stores fall short (TSPL DHARMAPURI EBO 29 days, TSPL ELAN EPIC MALL, TSPL NILAMBER CHOWK EBO, TSPL SERILINGAMPALLY EBO), because too few of their options qualify. 33 stores have under 6 months of history.
 
 ## Findings worth a decision
 * **Kids' wear nearly drops out**, as the document itself warned: many small options, so few make the cut. Kids Upper is 3.8% of HSR's sales but 0.8% of its plan. A minimum share per group would protect it.
