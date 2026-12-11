@@ -1,0 +1,1 @@
+export default function Kpi({ label, value, note }) { return <div className="card kpi"><div className="v">{value}</div><div className="l">{label}</div>{note && <div className="n">{note}</div>}</div>; }

@@ -1,0 +1,17 @@
+# raw and cleaned company data stay local (large, not for a public repo)
+data_raw/
+data_clean/
+models/
+.claude/
+# outputs: keep only the written reports
+outputs/**
+!outputs/
+!outputs/*/
+!outputs/**/*.md
+__pycache__/
+*.pyc
+node_modules/
+.next/
+out/
+.vercel/
+reference_from_colab/
