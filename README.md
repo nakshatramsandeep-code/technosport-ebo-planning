@@ -4,6 +4,7 @@ Python calculates everything; the dashboard only displays precomputed result fil
 Sales data end Oct 2026, stock is the 27 Nov 2026 snapshot, forecasts are estimates.
 
 ## Re-run the pipeline (Python 3.12)
+Quick way: `bash run_pipeline.sh` (all steps), `--dry-run` to list them, `--from N` to resume, `--skip-clean`, `--publish` to push and deploy after a good run. The manual steps are below; scripts 18-22 (store plan, festival correction, demand forecast and restock exports) are run by the script but are not listed in the block below.
 ```
 pip install pandas pyarrow openpyxl xgboost lightgbm scikit-learn scipy
 python -I -W ignore pipeline/01_inventory.py        # xlsx -> parquet + inventory (about 17 min)
