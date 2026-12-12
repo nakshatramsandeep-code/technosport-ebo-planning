@@ -57,15 +57,16 @@ function StorePlan({ id, rules }) {
     .map(e => ({ ...e, prefer: colTxt(Object.entries(e.cols).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]), 5) })) : [];
   const groupCols = [{ key: 'g', label: 'Group' }, { key: 'sold', label: 'Sold, last 3 months', num: true, fmt: n0 }, { key: 'plan', label: 'Units to hold', num: true, fmt: n0 }, { key: 'options', label: 'Options carried', num: true, fmt: n0 },
     { key: 'on_hand', label: 'On shelf + in transit', num: true, fmt: n0 }, { key: 'required', label: 'Units required', num: true, fmt: n0 }];
-  const typeCols = [{ key: 't', label: 'Style type' }, { key: 'sold', label: 'Sold, last 3 months', num: true, fmt: n0 }, { key: 'top', label: 'Top sizes (this store)' }, { key: 'plan', label: 'Units to hold', num: true, fmt: n0 },
+  const typeCols = [{ key: 't', label: 'Style type' }, { key: 'sold', label: 'Sold, last 3 months', num: true, fmt: n0 }, { key: 'styles', label: 'Top styles' }, { key: 'top', label: 'Top sizes (this store)' }, { key: 'plan', label: 'Units to hold', num: true, fmt: n0 },
     { key: 'options', label: 'Options carried', num: true, fmt: n0 }, { key: 'required', label: 'Units required', num: true, fmt: n0 }];
-  const typeRows = gTypes.map(x => ({ ...x, i: types.indexOf(x), top: topSizes(x.curve) }));
+  const topStyles = tIdx => { const m = {}; opts.filter(o => o.t === tIdx).forEach(o => { m[o.style] = (m[o.style] || 0) + (o.sold_3m || 0); }); return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => k).join(', '); };
+  const typeRows = gTypes.map(x => ({ ...x, i: types.indexOf(x), top: topSizes(x.curve), styles: topStyles(types.indexOf(x)) }));
   const optCols = [{ key: 'style', label: 'Style' }, { key: 'colour', label: 'Colour' }, { key: 'movement', label: 'Moves', render: v => <Move v={v} /> }, { key: 'direction', label: 'Direction', render: v => <Dir v={v} /> }, { key: 'pattern', label: 'Sales pattern' },
     { key: 'sold_3m', label: 'Sold, last 3 months', num: true, fmt: n0 }, { key: 'plan', label: 'Units to hold', num: true, fmt: n0 }, { key: 'split', label: 'Split by size', get: o => o.sizes.map(z => `${z[0]} ${z[1]}`).join(' · ') },
     { key: 'required', label: 'Units required', num: true, fmt: n0 }];
   const optRows = tOpts.map(o => ({ ...o, split: o.sizes.map(z => `${z[0]} ${z[1]}`).join(' · '), hero_t: o.hero ? 'Hero' : '' }));
-  const skuCols = [{ key: 'size', label: 'Size' }, { key: 'sku', label: 'SKU' }, { key: 'plan', label: 'Units to hold', num: true, fmt: n0 }, { key: 'on_hand', label: 'On shelf now', num: true, fmt: n0 }, { key: 'in_transit', label: 'In transit', num: true, fmt: n0 }, { key: 'required', label: 'Units required', num: true, fmt: n0 }];
-  const skuRows = opt ? opt.sizes.map(z => ({ size: z[0], plan: z[1], on_hand: z[2], in_transit: z[3], required: z[4], sku: z[5] })) : [];
+  const skuCols = [{ key: 'style', label: 'Style' }, { key: 'colour', label: 'Colour' }, { key: 'size', label: 'Size' }, { key: 'sku', label: 'SKU' }, { key: 'plan', label: 'Units to hold', num: true, fmt: n0 }, { key: 'on_hand', label: 'On shelf now', num: true, fmt: n0 }, { key: 'in_transit', label: 'In transit', num: true, fmt: n0 }, { key: 'required', label: 'Units required', num: true, fmt: n0 }];
+  const skuRows = opt ? opt.sizes.map(z => ({ style: opt.style, colour: opt.colour, size: z[0], plan: z[1], on_hand: z[2], in_transit: z[3], required: z[4], sku: z[5] })) : [];
   const mvCount = k => t ? opts.filter(o => o.t === ti && (k === 'All' || o.movement === k)).length : 0;
 
   return (<div>
@@ -144,7 +145,7 @@ function StorePlan({ id, rules }) {
       <Step n={4} open={!hide[4]} onToggle={() => tog(4)} onClose={closeO}>SKUs of {opt.style} · {opt.colour}</Step>
       {!hide[4] && <>
       <p className="section-note">{opt.desc}. Planned {opt.plan} units, {opt.hero ? 'a hero style, ' : ''}{opt.pattern.toLowerCase()} sales, {opt.direction.toLowerCase()}. Forecast {n1(opt.rate_day * 30)} units a month (based on {opt.rate_basis}; seasonal factor {opt.season}).</p>
-      <ContribTable columns={skuCols} rows={skuRows} rowKey="sku" defaultSort={null} maxHeight={320} totals={{ size: 'Total', plan: skuRows.reduce((a, z) => a + z.plan, 0), on_hand: skuRows.reduce((a, z) => a + (z.on_hand || 0), 0), in_transit: skuRows.reduce((a, z) => a + (z.in_transit || 0), 0), required: skuRows.reduce((a, z) => a + (z.required || 0), 0) }} exportName={`${S.store}_${opt.style}_${opt.colour}_skus`.replace(/\W+/g, '_')} />
+      <ContribTable columns={skuCols} rows={skuRows} rowKey="sku" defaultSort={null} maxHeight={320} totals={{ style: 'Total', plan: skuRows.reduce((a, z) => a + z.plan, 0), on_hand: skuRows.reduce((a, z) => a + (z.on_hand || 0), 0), in_transit: skuRows.reduce((a, z) => a + (z.in_transit || 0), 0), required: skuRows.reduce((a, z) => a + (z.required || 0), 0) }} exportName={`${S.store}_${opt.style}_${opt.colour}_skus`.replace(/\W+/g, '_')} />
       </>}
     </>}
 
@@ -170,16 +171,29 @@ function HealthBar({ safe, risk, over, height = 10 }) {
   return <div style={{ display: 'flex', height, borderRadius: 4, overflow: 'hidden', background: 'rgba(128,128,128,.28)', gap: 2 }} title={`Safe ${n0(safe)} · Risk ${n0(risk)} · Overstock ${n0(over)}`}>
     {t > 0 && [safe, risk, over].map((v, i) => v > 0 && <div key={i} style={{ width: (100 * v / t) + '%', background: HC[i] }} />)}</div>;
 }
+function Modal({ title, onClose, children }) {
+  useEffect(() => {
+    const h = e => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', h); const prev = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', h); document.body.style.overflow = prev; };
+  }, [onClose]);
+  return <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.62)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18 }}>
+    <div role="dialog" aria-modal="true" onClick={e => e.stopPropagation()} style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 14, width: 'min(1280px, 100%)', maxHeight: '92vh', overflow: 'auto', boxShadow: '0 24px 70px rgba(0,0,0,.55)' }}>
+      <div style={{ position: 'sticky', top: 0, zIndex: 2, background: 'var(--surface)', borderBottom: '1px solid var(--line)', padding: '12px 20px', display: 'flex', alignItems: 'center', gap: 12 }}>
+        <h2 style={{ margin: 0, flex: 1, fontSize: 18 }}>{title}</h2>
+        <button className="mini" onClick={onClose} title="Close (Esc)" style={{ fontSize: 13, padding: '5px 14px' }}>✕ Close</button></div>
+      <div style={{ padding: '4px 20px 22px' }}>{children}</div>
+    </div>
+  </div>;
+}
 function RoleCards({ cards, roles, sel, onSel, demand, known = true }) {
   return <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(255px,1fr))', marginTop: 12 }}>
     {roles.map(ro => { const c = cards[ro]; const on = sel === ro; return (
       <div key={ro} onClick={() => onSel(on ? null : ro)} className="card" style={{ cursor: 'pointer', borderWidth: 2, borderColor: on ? RC[ro] : undefined, background: on ? 'var(--surface2)' : undefined }} title="Click to open the options and SKUs in this card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}><b style={{ fontSize: 16, color: RC[ro], letterSpacing: .3 }}>{ro.toUpperCase()}</b><span className="sub">{demand > 0 ? n1(100 * (c.demand || 0) / demand) : '0.0'}% of demand</span></div>
-        <div style={{ fontSize: 28, fontWeight: 700, marginTop: 4, lineHeight: 1.1 }}>{n0(c.skus)} <span style={{ fontSize: 14, fontWeight: 400 }}>SKUs · {n0(c.options)} options</span></div>
-        <div className="sub" style={{ margin: '4px 0 10px', minHeight: 34 }}>{RDEF[ro]}</div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}><b style={{ fontSize: 16, color: RC[ro], letterSpacing: .3 }}>{ro.toUpperCase()}</b><span style={{ fontSize: 14 }}><b style={{ fontSize: 19 }}>{n0(c.skus)}</b> SKUs · {n0(c.options)} options</span></div>
+        <div className="sub" style={{ margin: '8px 0 12px', minHeight: 34 }}>{RDEF[ro]}</div>
         {known ? <><HealthBar safe={c.safe} risk={c.risk} over={c.over} />
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginTop: 6 }}><span style={{ color: HC[0] }}>Safe {n0(c.safe)}</span><span style={{ color: HC[1] }}>Risk {n0(c.risk)}</span><span style={{ color: HC[2] }}>Overstock {n0(c.over)}</span></div>
-          <div className="sub" style={{ marginTop: 6 }}>Stock covers <b>{c.covered == null ? '–' : n0(c.covered)}%</b> of December demand · {n0(c.short)} units short in Risk SKUs · {n0(c.excess)} units above 90 days</div></>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginTop: 6 }}><span style={{ color: HC[0] }}>Safe {n0(c.safe)}</span><span style={{ color: HC[1] }}>Risk {n0(c.risk)}</span><span style={{ color: HC[2] }}>Overstock {n0(c.over)}</span></div></>
           : <div className="sub">Stock could not be matched for this store, so health is not shown.</div>}
       </div>); })}
   </div>;
@@ -239,31 +253,20 @@ function StoreRoles({ id, idx, openRole, onPlan }) {
     {S.months_observed < 6 && <div className="note">{S.store} has only {S.months_observed} month(s) of sales history, so most of its products can only be judged as "emerging".</div>}
     {S.stock_unconfirmed && <div className="note">The stock-to-store match for this store is unconfirmed, so stock health may be off.</div>}
     {!known && <div className="note">Stock could not be matched for this store, so roles are shown but stock health is not.</div>}
-    <div className="grid g4" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(190px,1fr))' }}>
-      <Kpi label="SKUs with stock or demand" value={n0(T.skus)} note={`${n0(S.options)} options (style + colour) · ${n0(S.top_options)} are top sellers`} />
-      <Kpi label="December demand (ML forecast)" value={n0(T.demand)} note="units, full month, with the category season number" />
-      {known && <Kpi label="Demand covered by stock" value={healthPct == null ? '–' : n0(healthPct) + '%'} note={`${n0(T.stock)} units on shelf and in transit`} />}
-      {known && <Kpi label="Units short · above 90 days" value={`${n0(T.short)} · ${n0(T.excess)}`} note="short in Risk SKUs · extra in Overstock SKUs" />}
-    </div>
     <Step n="★" open={!hide.c} onToggle={() => tog('c')}>Products by role, and the health of each</Step>
     {!hide.c && <>
       <p className="section-note">Role says what a product is to this store (from its own sales). Health says what to do about the stock: <b style={{ color: HC[1] }}>Risk</b> = at least 1 unit short of 30 days of expected sales; <b style={{ color: HC[2] }}>Overstock</b> = at least 1 unit above 90 days; <b style={{ color: HC[0] }}>Safe</b> = in between. Stock is shelf plus in transit. <b>Click a card</b> to see its options and SKUs.</p>
       <RoleCards cards={S.cards} roles={idx.roles} sel={role} onSel={pickRole} demand={T.demand} known={known} />
     </>}
 
-    {role && <>
-      <Step n={1} open={!hide[1]} onToggle={() => tog(1)} onClose={() => pickRole(null)}>{role}: options (style + colour)</Step>
-      {!hide[1] && <>
+    {role && <Modal title={<><span style={{ color: RC[role] }}>{role.toUpperCase()}</span> · options (style + colour)</>} onClose={() => pickRole(null)}>
       <p className="section-note">{RDEF[role]} Sorted by December demand, highest first. {hf === 'Overstock' ? 'Overstock view: lowest demand first, biggest extra stock first when demand is the same.' : 'Pick Overstock to see the opposite order.'} <b>Click an option</b> for its SKUs (sizes). ★ = top seller (the options that make the first 50% of the store's last-3-month units).</p>
       {dets.length > 1 && <div className="chips"><span className="sub" style={{ alignSelf: 'center' }}>Why:</span>{['All', ...dets].map(x => <span key={x} className={'chip' + (det === x ? ' on' : '')} onClick={() => { setDet(x); setOi(null); }}>{x} ({x === 'All' ? roleOpts.length : roleOpts.filter(o => grp(o.detail) === x).length})</span>)}</div>}
       {known && <div className="chips"><span className="sub" style={{ alignSelf: 'center' }}>Health:</span>{['All', ...HN].map(x => <span key={x} className={'chip' + (hf === x ? ' on' : '')} onClick={() => { setHf(x); setOi(null); }}>{x} ({cnt(x)})</span>)}
         <span className={'chip' + (topOnly ? ' on' : '')} onClick={() => { setTop(!topOnly); setOi(null); }}>★ Top sellers only</span></div>}
-      <ContribTable key={`${role}|${det}|${hf}|${topOnly}`} columns={optCols} rows={rows} rowKey="key" selected={oi} onSelect={r => { setOi(r.n); setHide(h => ({ ...h, 2: false })); }} defaultSort={null} maxHeight={460}
+      <ContribTable key={`${role}|${det}|${hf}|${topOnly}`} columns={optCols} rows={rows} rowKey="key" selected={oi} onSelect={r => { setOi(r.n); setHide(h => ({ ...h, 2: false })); }} defaultSort={null} maxHeight={opt ? 250 : 430}
         totals={{ style: 'Total', sold3: sumk(rows, 'sold3'), fc: sumk(rows, 'fc'), stock: sumk(rows, 'stock'), risk: sumk(rows, 'risk'), over: sumk(rows, 'over'), short: sumk(rows, 'short'), excess: sumk(rows, 'excess'), send: sumk(rows, 'send') }} exportName={`${S.store}_${role}_options`.replace(/\W+/g, '_')} />
-      </>}
-    </>}
-
-    {opt && <>
+      {opt && <>
       <Step n={2} open={!hide[2]} onToggle={() => tog(2)} onClose={() => setOi(null)}>SKUs of {opt.style} · {opt.colour}</Step>
       {!hide[2] && <>
       <p className="section-note">{opt.desc || opt.type}. {opt.role}: {opt.detail.toLowerCase()}{opt.pattern ? `, ${opt.pattern.toLowerCase()} sales` : ''}{opt.growth != null ? `, ${opt.growth >= 0 ? '+' : ''}${n0(opt.growth)}% vs before` : ''}. Sorted by December forecast, highest first. Single-SKU forecasts are rough: use them to see which sizes need stock, not as promises.</p>
@@ -271,6 +274,7 @@ function StoreRoles({ id, idx, openRole, onPlan }) {
         totals={{ size: 'Total', fc: sumk(skuRows, 'fc'), sold3: sumk(skuRows, 'sold3'), on_hand: sumk(skuRows, 'on_hand'), in_transit: sumk(skuRows, 'in_transit'), short: sumk(skuRows, 'short'), excess: sumk(skuRows, 'excess'), send: sumk(skuRows, 'send') }} exportName={`${S.store}_${opt.style}_${opt.colour}_skus`.replace(/\W+/g, '_')} />
       </>}
     </>}
+    </Modal>}
 
     <Step n="♥" open={!hide.h} onToggle={() => tog('h')}>Store health by category, size and colour</Step>
     {!hide.h && <HealthByPanel hb={d.health} known={known} />}
@@ -294,15 +298,21 @@ function AllStores({ idx, onOpen }) {
     { key: 'bar', label: 'Safe · Risk · Overstock SKUs', render: (v, r) => <div style={{ minWidth: 150 }}><HealthBar safe={r.safe} risk={r.risk} over={r.over} height={9} /></div>, exportGet: r => `${r.safe} / ${r.risk} / ${r.over}` },
     { key: 'safe', label: 'Safe', num: true, fmt: n0 }, { key: 'risk', label: 'Risk', num: true, fmt: n0 }, { key: 'over', label: 'Overstock', num: true, fmt: n0 },
     { key: 'demand', label: 'December demand', num: true, fmt: n0 }, { key: 'covered', label: 'Demand covered by stock', num: true, fmt: v => v == null ? '–' : n0(v) + '%' }, { key: 'share', label: 'Share of store demand', num: true, fmt: v => v == null ? '' : n0(v) + '%' }];
-  const rows = stores.map(s => { const c = role ? s.cards[role] : { ...s.total, options: s.options }; return { id: s.id, store: s.store, options: c.options, skus: c.skus, safe: c.safe, risk: c.risk, over: c.over, demand: c.demand, covered: c.covered, share: role && s.total.demand > 0 ? 100 * (c.demand || 0) / s.total.demand : null }; });
+  const mk = rl => stores.map(s => { const c = rl ? s.cards[rl] : { ...s.total, options: s.options }; return { id: s.id, store: s.store, options: c.options, skus: c.skus, safe: c.safe, risk: c.risk, over: c.over, demand: c.demand, covered: c.covered, share: rl && s.total.demand > 0 ? 100 * (c.demand || 0) / s.total.demand : null }; });
+  const rows = mk(null), roleRows = role ? mk(role) : [];
   return (<div>
     <div className="note">All {stores.length} stores together: {n0(idx.roles.reduce((t, r) => t + net[r].skus, 0))} SKUs with stock or demand. Pick a store above for its options and SKUs.</div>
     <Step n="★" open>Products by role, and the health of each (all stores)</Step>
-    <p className="section-note">Click a card to list the stores, with the role's share of each store's demand. Click a store to open it.</p>
+    <p className="section-note">Click a card to list the stores with that role in a pop-up. Click a store there to open it.</p>
     <RoleCards cards={net} roles={idx.roles} sel={role} onSel={setRole} demand={dem} />
-    <Step n={1} open onClose={role ? () => setRole(null) : null}>{role ? `${role}: stores` : 'All stores at a glance'}</Step>
-    <ContribTable key={role || 'all'} columns={cols} rows={rows} rowKey="id" onSelect={r => onOpen(r.id, role)} defaultSort={{ key: 'demand', dir: 'desc' }} maxHeight={520} exportName={`all_stores_${role || 'overview'}`.replace(/\W+/g, '_')}
+    <Step n={1} open>All stores at a glance</Step>
+    <ContribTable key={'all'} columns={cols} rows={rows} rowKey="id" onSelect={r => onOpen(r.id, null)} defaultSort={{ key: 'demand', dir: 'desc' }} maxHeight={520} exportName={`all_stores_overview`.replace(/\W+/g, '_')}
       totals={{ store: 'Total', options: rows.reduce((t, r) => t + r.options, 0), skus: rows.reduce((t, r) => t + r.skus, 0), safe: rows.reduce((t, r) => t + r.safe, 0), risk: rows.reduce((t, r) => t + r.risk, 0), over: rows.reduce((t, r) => t + r.over, 0), demand: rows.reduce((t, r) => t + (r.demand || 0), 0) }} />
+    {role && <Modal title={<><span style={{ color: RC[role] }}>{role.toUpperCase()}</span> · stores, with this role's share of each store's demand</>} onClose={() => setRole(null)}>
+      <p className="section-note">{RDEF[role]} Click a store to open it with this role selected.</p>
+    <ContribTable key={role} columns={cols} rows={roleRows} rowKey="id" onSelect={r => onOpen(r.id, role)} defaultSort={{ key: 'demand', dir: 'desc' }} maxHeight={440} exportName={`all_stores_${role || 'overview'}`.replace(/\W+/g, '_')}
+      totals={{ store: 'Total', options: roleRows.reduce((t, r) => t + r.options, 0), skus: roleRows.reduce((t, r) => t + r.skus, 0), safe: roleRows.reduce((t, r) => t + r.safe, 0), risk: roleRows.reduce((t, r) => t + r.risk, 0), over: roleRows.reduce((t, r) => t + r.over, 0), demand: roleRows.reduce((t, r) => t + (r.demand || 0), 0) }} />
+    </Modal>}
     <Step n="♥" open>Network health by category, size and colour</Step>
     <HealthByPanel hb={idx.network} known />
   </div>);
