@@ -15,29 +15,13 @@ function Compare({ names, avg, fc, height, avgName = 'Average a month, last 3 mo
            { type: 'bar', orientation: 'h', y: names, x: fc, name: fcName, marker: { color: C.orange }, text: fc.map(v => n0(v)), textposition: 'outside', cliponaxis: false, hovertemplate: '%{y}<br>' + fcName + ': %{x:,.0f}<extra></extra>' }]} />;
 }
 
-function Festivals() {
-  const f = useData('festival.json'); if (!f.data) return null; const d = f.data; const wk = d.phasing;
-  const cols = [{ key: 'festival', label: 'Festival' }, { key: 'falls_on', label: 'Date in the forecast year' }, { key: 'seen_on', label: 'Measured on' }, { key: 'sits_in', label: 'Sits in' },
-    { key: 'day_of_index', label: 'Sales on the day vs a normal day', num: true, fmt: v => v.toFixed(2) + '×' }, { key: 'window_index', label: 'Average over 5 days before to 1 day after', num: true, fmt: v => v.toFixed(2) + '×' }];
-  return <details className="how" open><summary>Festival effect in this forecast</summary>
-    <div className="section-note" style={{ color: 'var(--text)' }}>
-      <p><b>What is added:</b> the forecast is raised by <b>{d.adj_pct > 0 ? '+' : ''}{d.adj_pct}%</b> in every store. Why only that much: the forecast already uses last year's Nov–Jan ÷ Aug–Oct ratio, and that ratio already contains last year's Christmas, New Year and Pongal. Adding them again would count them twice. What the ratio gets wrong is the calendar: Diwali was on 20 Oct 2025, inside last year's Aug–Oct base period, so last year's ratio was held down. In 2026 Diwali is on 8 Nov, outside the Aug–Oct base, so the ratio is lifted by this amount.</p>
-      <p><b>December:</b> Christmas and New Year add about <b>{d.dec_festival_share_pct}%</b> to December's units. That is already inside the forecast, through last year's ratio. The extra sales come late in the month (see the weekly pattern below), after the 1–21 Dec restock window, so stock for them has to be in the stores by about 22 Dec.</p>
-      <p><b>How it was measured:</b> dated bills of the {d.stores_used} stores that were open from Jun 2025, with the weekday pattern removed (Sunday is about 1.6× and Monday about 0.75× a normal day), compared with each day's surrounding 29-day median. Window used: {d.window}. Other window choices move the correction between +0.8% and +1.6%. It is one year and {d.stores_used} stores. 2026 dates are from the public calendar; please confirm them.</p></div>
-    <DataTable columns={cols} rows={d.calendar} pageSize={12} exportName="festival_calendar" searchKeys={['festival']} />
-    <p className="section-note" style={{ marginTop: 10 }}>Sales index by week of December 2025 (1.00 = a normal day), same stores:</p>
-    <Plot height={230} layout={{ margin: { l: 60, r: 30, t: 8, b: 50 }, yaxis: { range: [0.8, 1.35], title: 'index' }, xaxis: { type: 'category' } }}
-      data={[{ type: 'bar', x: wk.map(w => w.week), y: wk.map(w => w.index), marker: { color: wk.map(w => w.index >= 1.05 ? C.orange : C.blue) }, text: wk.map(w => w.index.toFixed(2)), textposition: 'outside', cliponaxis: false, hovertemplate: '%{x}: %{y:.2f}×<extra></extra>' }]} />
-  </details>;
-}
-
 function Trust() {
   return <details className="how"><summary>How far to trust this forecast</summary>
     <div className="section-note" style={{ color: 'var(--text)' }}>
-      <p><b>How it is made.</b> For each style + colour in a store: units sold in the last 3 months ÷ 92 days = a daily rate, multiplied by last year's ratio of Nov–Jan sales to Aug–Oct sales for that style type (kept between 0.5 and 2.0), and raised to the earlier 6-month rate when L or XL went missing but the option still sells. It is then adjusted by the small festival calendar correction described in the festival panel. "Next month" is that daily rate × 31 days. The option's units are then split across sizes using the store's own size mix.</p>
+      <p><b>How it is made.</b> For each style + colour in a store: units sold in the last 3 months ÷ 92 days = a daily rate, multiplied by last year's ratio of Nov–Jan sales to Aug–Oct sales for that style type (kept between 0.5 and 2.0), and raised to the earlier 6-month rate when L or XL went missing but the option still sells. "Next month" is that daily rate × 31 days. The option's units are then split across sizes using the store's own size mix.</p>
       <p><b>What was tested.</b> The same idea (last 3 months × last year's seasonal ratio) was tried on past months. Forecast made at the end of Jul 2026 for Aug–Oct 2026, store level: off by 13.8% on average, bias +3.2% (just repeating the last 3 months: 14.5%). Forecast made at the end of Jun 2026 for Jul–Sep 2026: 16.0% (repeating the last 3 months: 13.0%). Per store and style type the seasonal version was slightly worse than repeating the last 3 months in both tests (28.1% vs 25.9%, 30.6% vs 26.2%). Only 31 to 33 stores had enough history.</p>
-      <p><b>Festivals.</b> See "Festival effect in this forecast": the correction added is small because last year's ratio already contains Christmas, New Year and Pongal. Promotions, weddings and local events are not in the data. <b>What could not be tested.</b> The Dec–Jan winter uplift. With 19 months of data there is no earlier winter to forecast against, so the uplift over the "average a month, last 3 months" column is unproven. Read that column as the safe floor and the forecast as the winter-adjusted estimate.</p>
-      <p><b>SKU level.</b> Single SKUs sell 0 to a few units, so SKU forecasts are high-error. Rely on category and store totals; use SKU rows to split stock, not to promise sales. Units only: no price, promotions or festival dates.</p></div></details>;
+      <p><b>What could not be tested.</b> The Dec–Jan winter uplift. With 19 months of data there is no earlier winter to forecast against, so the uplift over the "average a month, last 3 months" column is unproven. Read that column as the safe floor and the forecast as the winter-adjusted estimate.</p>
+      <p><b>SKU level.</b> Single SKUs sell 0 to a few units, so SKU forecasts are high-error. Rely on category and store totals; use SKU rows to split stock, not to promise sales. Units only: no price or promotion data.</p></div></details>;
 }
 
 function StoreForecast({ id }) {
@@ -121,8 +105,6 @@ export default function Forecast() {
       <details className="how"><summary>All {rows.length} stores</summary>
         <DataTable columns={topCols.filter(c => c.key !== 'rank')} rows={rows} pageSize={25} initialSort={{ key: 'forecast', dir: 'desc' }} exportName="all_stores_forecast" searchKeys={['store']} onRowClick={r => choose(r.id)} /></details>
     </>}
-
-    <Festivals />
 
     {store ? <><h2 style={{ marginTop: 28 }}>{store.store}</h2><StoreForecast key={store.id} id={store.id} /></> : <div className="note" style={{ marginTop: 18 }}>Select a store above, or click one in the top 10, to see its categories, SKUs and units to hold.</div>}
   </div>);
