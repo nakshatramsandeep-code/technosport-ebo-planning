@@ -187,14 +187,15 @@ function Modal({ title, onClose, children }) {
   </div>;
 }
 function RoleCards({ cards, roles, sel, onSel, demand, known = true }) {
-  return <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(255px,1fr))', marginTop: 12 }}>
+  return <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(340px,1fr))', gap: 18, marginTop: 14 }}>
     {roles.map(ro => { const c = cards[ro]; const on = sel === ro; return (
-      <div key={ro} onClick={() => onSel(on ? null : ro)} className="card" style={{ cursor: 'pointer', borderWidth: 2, borderColor: on ? RC[ro] : undefined, background: on ? 'var(--surface2)' : undefined }} title="Click to open the options and SKUs in this card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}><b style={{ fontSize: 16, color: RC[ro], letterSpacing: .3 }}>{ro.toUpperCase()}</b><span style={{ fontSize: 14 }}><b style={{ fontSize: 19 }}>{n0(c.skus)}</b> SKUs · {n0(c.options)} options</span></div>
-        <div className="sub" style={{ margin: '8px 0 12px', minHeight: 34 }}>{RDEF[ro]}</div>
-        {known ? <><HealthBar safe={c.safe} risk={c.risk} over={c.over} />
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginTop: 6 }}><span style={{ color: HC[0] }}>Safe {n0(c.safe)}</span><span style={{ color: HC[1] }}>Risk {n0(c.risk)}</span><span style={{ color: HC[2] }}>Overstock {n0(c.over)}</span></div></>
-          : <div className="sub">Stock could not be matched for this store, so health is not shown.</div>}
+      <div key={ro} onClick={() => onSel(on ? null : ro)} className="card" style={{ cursor: 'pointer', borderWidth: 2, borderColor: on ? RC[ro] : undefined, background: on ? 'var(--surface2)' : undefined, padding: '26px 26px 24px', minHeight: 230, position: 'relative' }} title="Click to open the options and SKUs in this card">
+        <div className="sub" style={{ position: 'absolute', top: 12, right: 16, fontSize: 14 }}><b style={{ fontSize: 19, color: 'var(--text)' }}>{n0(c.skus)}</b> SKUs · {n0(c.options)} options</div>
+        <div style={{ textAlign: 'center', margin: '18px 0 10px' }}><b style={{ fontSize: 30, color: RC[ro], letterSpacing: .6 }}>{ro.toUpperCase()}</b></div>
+        <div className="sub" style={{ margin: '0 auto 20px', minHeight: 40, textAlign: 'center', maxWidth: 360, fontSize: 14 }}>{RDEF[ro]}</div>
+        {known ? <><HealthBar safe={c.safe} risk={c.risk} over={c.over} height={12} />
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, marginTop: 8 }}><span style={{ color: HC[0] }}>Safe {n0(c.safe)}</span><span style={{ color: HC[1] }}>Risk {n0(c.risk)}</span><span style={{ color: HC[2] }}>Overstock {n0(c.over)}</span></div></>
+          : <div className="sub" style={{ textAlign: 'center' }}>Stock could not be matched for this store, so health is not shown.</div>}
       </div>); })}
   </div>;
 }
@@ -255,7 +256,6 @@ function StoreRoles({ id, idx, openRole, onPlan }) {
     {!known && <div className="note">Stock could not be matched for this store, so roles are shown but stock health is not.</div>}
     <Step n="★" open={!hide.c} onToggle={() => tog('c')}>Products by role, and the health of each</Step>
     {!hide.c && <>
-      <p className="section-note">Role says what a product is to this store (from its own sales). Health says what to do about the stock: <b style={{ color: HC[1] }}>Risk</b> = at least 1 unit short of 30 days of expected sales; <b style={{ color: HC[2] }}>Overstock</b> = at least 1 unit above 90 days; <b style={{ color: HC[0] }}>Safe</b> = in between. Stock is shelf plus in transit. <b>Click a card</b> to see its options and SKUs.</p>
       <RoleCards cards={S.cards} roles={idx.roles} sel={role} onSel={pickRole} demand={T.demand} known={known} />
     </>}
 
@@ -328,7 +328,6 @@ export default function Stores() {
   const go = (v, r) => { setId(String(v)); setOpenRole(r || null); setView('roles'); history.replaceState(null, '', v === 'all' ? location.pathname : `?store=${v}`); };
   return (<div>
     <h1>Stores</h1>
-    <p className="sub">Every SKU in a store, grouped by what it is to the store (Core, Opportunity, Review) and by how its stock stands (Safe, Risk, Overstock). Pick All stores or one store.</p>
     <div className="tools"><select value={store ? id : 'all'} onChange={e => go(e.target.value)} style={{ minWidth: 320, fontSize: 15, padding: '8px 10px' }}>
       <option value="all">All stores ({stores.length})</option>{stores.map(x => <option key={x.id} value={x.id}>{x.Store}</option>)}</select>
       {store && <div className="chips" style={{ margin: 0 }}><span className={'chip' + (view === 'roles' ? ' on' : '')} onClick={() => setView('roles')}>Roles and health</span><span className={'chip' + (view === 'plan' ? ' on' : '')} onClick={() => setView('plan')}>Plan view: units to hold and add</span></div>}</div>

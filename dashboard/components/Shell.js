@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-const NAV = [['/', 'Overview'], ['/category/', 'Category'], ['/stores/', 'Stores'], ['/forecast/', 'Demand forecast'], ['/heroes/', 'Heroes'], ['/sizes/', 'Sizes'], ['/restock/', 'Restock'], ['/model/', 'Model results'], ['/notes/', 'Notes & assumptions'], ['/extras/', 'Case extras'], ['/glossary/', 'Glossary']];
+const NAV = [['/', 'Overview'], ['/stores/', 'Stores'], ['/sizes/', 'Sizes']];
 export default function Shell({ children }) {
   const p = usePathname();
   return (
