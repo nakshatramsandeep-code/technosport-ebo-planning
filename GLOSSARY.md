@@ -151,3 +151,25 @@ Every term used in the reports and dashboard, in plain words, with how it is use
 | **Empty share / broken-size share / slow-stock share** | Proposed KPIs: share of selling items that are Empty, share of style-colours missing a main size, share of stock with no sale in 3 months. | Already measurable from this data (44.9%, 70.6%, 48%). |
 | **Weeks of stock** | Proposed: shelf stock divided by weekly rate (same as weeks of cover in the diagnosis). | Used to set replenishment rules. |
 | **Pilot (test vs control)** | Proposed: 5 to 8 stores follow the new plan for 6 to 8 weeks while similar stores carry on as usual. | Success criteria would be set before the pilot starts. |
+
+## Roles and health (Stores page)
+
+| Term | Meaning | In this project |
+|---|---|---|
+| **Role (Core / Opportunity / Review)** | What a product is to one store, judged from that store's own sales of the style and colour. | Set per style + colour in each store; its SKUs inherit it. Core = stable and smooth. Opportunity = growing, seasonal or too new to judge. Review = declining, no recent sales, or fluctuating. |
+| **Core** | Stable demand with smooth sales: the store should always carry it. | Direction Stable (within +-25%) and pattern Smooth (ADI below 1.32, CV2 below 0.49). Small by design: few options sell steadily enough every month. |
+| **Opportunity** | Products with potential demand: growing, seasonal or too new to judge. | Growing (above +25%); or Stable with Intermittent or Lumpy sales (seasonal); or emerging (too little history but selling). Growing with Intermittent or Lumpy sales is marked lower confidence. |
+| **Review** | Products whose demand is weakening or unpredictable and that need an assortment review. | Declining (below -25%), No recent sales (none in Aug-Oct 2026), or Stable with Erratic sales (fluctuating). |
+| **Emerging (too little history)** | An option that sells but has fewer than 3 months of history before the latest 3 months, so its direction cannot be judged. | Counted under Opportunity, to monitor. Many options are emerging because most were introduced or the store opened recently. |
+| **New to this store** | A style + colour that has never sold in this store but sells elsewhere. | Has no history here, so it gets no role. Listed as a candidate to range. Its SKUs show stock health like any other. |
+| **ADI (average demand interval)** | Months observed divided by months with sales, counted from the option's first sale in the store. | ADI below 1.32 means it sells frequently; 1.32 or more means infrequently. Standard cut-off. Needs at least 6 months of life. |
+| **CV2 (squared coefficient of variation)** | How much the size of monthly sales varies, among the months that sold: (standard deviation / mean) squared. | Below 0.49 = consistent quantities; 0.49 or more = variable. Standard cut-off. |
+| **Pattern (Smooth / Erratic / Intermittent / Lumpy)** | How a product sells, from ADI and CV2. | Smooth = frequent and consistent. Erratic = frequent but variable. Intermittent = infrequent but consistent. Lumpy = infrequent and variable. Insufficient = under 6 months of life. |
+| **Direction (Growing / Stable / Declining)** | Where demand is heading: the latest 3 months (Aug-Oct 2026) against the earlier months, up to 6, at least 3. | Growing above +25%, Declining below -25%, otherwise Stable. No sales in the latest 3 months = No recent sales. Aug-Oct includes the festive season and many new stores, so many options read as Growing. |
+| **Health (Safe / Risk / Overstock)** | What to do about a SKU's stock: compares shelf plus in-transit stock with the December ML forecast. | Risk = at least 1 unit short of 30 days of forecast. Overstock = at least 1 unit above 90 days of forecast (stock with no demand counts). Safe = in between. Proposed thresholds. |
+| **Safe** | Stock is between 30 and 90 days of the December forecast. | Green on the Stores page. |
+| **Risk** | Stock is at least 1 unit short of 30 days of the December forecast. | Red. 'Short by' shows the units missing; 'Warehouse can send' shows what the restock plan sends. |
+| **Overstock** | Stock is at least 1 unit above 90 days of the December forecast, including stock with no forecast demand. | Blue. 'Above 90 days' shows the extra units. Overstock lists show the lowest demand first. |
+| **Days of cover** | Stock on shelf plus in transit divided by the December forecast per day. | Shown as 999+ above 999 days; blank when there is no forecast demand. |
+| **Demand covered by stock** | Share of December forecast demand that the current stock could serve: the sum of the smaller of stock and forecast for each SKU, divided by total forecast. | A health score for a card, store, category, size or colour. 100% would mean every SKU has at least its December demand. |
+| **Top seller** | An option (style + colour) among those that make up the first 50% of the store's units sold in the last 3 months. | Marked with a star on the Stores page. |

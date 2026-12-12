@@ -40,7 +40,8 @@ M['si']=M.status.map({s:i for i,s in enumerate(STATUS)}); M['ti']=M.type.map({''
 assert M.ki.notna().all(), M[M.ki.isna()].SKU.head()
 cols=['ki','s_aug','s_sep','s_oct','on_hand','in_transit','si','p4keep','need','send','ti','hist']
 size_kb=0
-for s,g in M.groupby('Store'):
+WRITE_LEGACY=False   # store/<id>.json and restock.json are no longer read by any page (Restock uses restock/<id>.json); kept off to keep the deployment small
+for s,g in (M.groupby('Store') if WRITE_LEGACY else []):
     if s not in sid: continue
     g=g.sort_values('send',ascending=False)[cols].astype(int)
     p=D+f'store/{sid[s]}.json'; open(p,'w').write(json.dumps({'cols':['sku','aug','sep','oct','on_hand','in_transit','status','keep','need','send','type','hist'],'rows':g.values.tolist()},separators=(',',':'))); size_kb+=os.path.getsize(p)/1024
@@ -81,7 +82,7 @@ dump('sizes.json',{'cats':cats,'stores':stores,**tab(sz[['Store','Style','Colour
 # ---------------- restock ----------------
 rr=RN.copy(); rr['Store']=rr.Store.map(sid); rr['SKU']=rr.SKU.map(kidx); reasons=sorted(rr.reason.unique()); rr['reason']=rr.reason.map({r:i for i,r in enumerate(reasons)})
 rr['type']=rr.type.map({'refill':1,'ranging (new to store)':2}); rr['from_warehouse']=rr.from_warehouse.fillna('')
-dump('restock.json',{'reasons':reasons,'types':TYPES,'cols':['store','sku','type','expected_3wk','season','keep','on_hand','in_transit','need','send','wh_available','reason','from_wh'],
+if WRITE_LEGACY: dump('restock.json',{'reasons':reasons,'types':TYPES,'cols':['store','sku','type','expected_3wk','season','keep','on_hand','in_transit','need','send','wh_available','reason','from_wh'],
   'rows':rr[['Store','SKU','type','expected_units_3wk','season','keep','on_hand','in_transit','need','send','warehouse_available_for_sku','reason','from_warehouse']].round(2).values.tolist()})
 sd=pd.read_csv('outputs/phase4/sku_supply_vs_demand.csv'); sd['SKU']=sd.SKU.map(kidx)
 dump('warehouse.json',{'usage':tab(pd.read_csv('outputs/phase4/warehouse_usage.csv').rename(columns={'Unnamed: 0':'warehouse'})),'sku_supply':tab(sd.round(0)),'tau':tab(pd.read_csv('outputs/phase4/tau_sensitivity.csv')),

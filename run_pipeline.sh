@@ -48,6 +48,8 @@ STEPS=(
 "15|25_fullmonth_final.py|December full-month ML forecast (final model)"
 "16|26_export_forecast_ml.py|Export Demand forecast tab files (ML) and accuracy file"
 "17|22_export_restock_by_store.py|Export Restock tab files"
+"18|27_roles_health.py|Roles (Core/Opportunity/Review) and stock health for the Stores tab"
+"19|11_glossary.py|Glossary file and page"
 )
 
 mkdir -p logs; LOG="logs/run_$(date +%Y%m%d_%H%M%S).txt"
@@ -77,5 +79,5 @@ if [ "$PUBLISH" = 1 ]; then
   git add -A && git commit -m "Refresh with new data" && git push || { echo "git step failed"; exit 1; }
   (cd dashboard && vercel deploy --prod --yes) || { echo "Vercel deploy failed"; exit 1; }
 else
-  echo "Not published. To publish later: bash run_pipeline.sh --from 18 --publish   (or push and deploy by hand)"
+  echo "Not published. To publish later: bash run_pipeline.sh --from 20 --publish   (or push and deploy by hand)"
 fi
