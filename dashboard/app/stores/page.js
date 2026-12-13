@@ -206,7 +206,7 @@ function RoleCards({ cards, roles, sel, onSel, demand, known = true }) {
   return <div className="rolegrid">
     {roles.map(ro => { const c = cards[ro]; const tot = c.safe + c.risk + c.over || 1; const on = sel === ro; return (
       <div key={ro} onClick={() => onSel(on ? null : ro)} className="rolecard" style={{ borderColor: on ? RC[ro] : undefined }} title="Click to open the options and SKUs">
-        <div className="rh" style={{ background: RC[ro] + '14' }}><b style={{ color: RC[ro] }}>{ro.toUpperCase()}</b><span>{n0(c.options)} options</span></div>
+        <div className="rh" style={{ background: RC[ro] }}><b>{ro.toUpperCase()}</b><span>{n0(c.options)} options</span></div>
         <div className="rb">
           {known ? <div className="donutwrap"><Donut safe={c.safe} risk={c.risk} over={c.over} total={c.skus} /></div>
             : <div className="donutwrap" style={{ alignItems: 'center', minHeight: 180 }}><div style={{ textAlign: 'center' }}><div style={{ fontSize: 26, fontWeight: 800 }}>{n0(c.skus)}</div><div className="sub" style={{ margin: 0 }}>SKUs</div></div></div>}
@@ -261,9 +261,9 @@ function StoreRoles({ id, idx, openRole, onPlan }) {
   const pickRole = r => { setRole(r); setDet('All'); setHf('All'); setOi(null); setHide(h => ({ ...h, 1: false })); };
   const optCols = [{ key: 'style', label: 'Style' }, { key: 'colour', label: 'Colour' }, { key: 'type', label: 'Type' }, { key: 'top', label: 'Top seller', render: v => v ? '★' : '', exportGet: r => r.top ? 'Yes' : '' },
     { key: 'detail', label: 'Why this role' }, { key: 'trend', label: 'Trend', num: true, render: v => v == null ? '' : <span className={v > 0 ? 'dir-up' : v < 0 ? 'dir-down' : ''}>{v > 0 ? '▲ +' : v < 0 ? '▼ ' : '● '}{n0(v)}%</span>, exportGet: r => r.trend },
-    { key: 'sold3', label: 'Sold, last 3 months', num: true, fmt: n0 }, { key: 'fc', label: 'December forecast', num: true, fmt: n1 }, { key: 'stock', label: 'On shelf + transit', num: true, fmt: n0 }, { key: 'cover', label: 'Days of cover', num: true, fmt: cov },
-    ...(known ? [{ key: 'h', label: 'Stock health', render: v => <Health h={v} />, exportGet: r => r.h == null ? '' : HN[r.h] }, { key: 'risk', label: 'Risk SKUs', num: true, fmt: n0 }, { key: 'over', label: 'Overstock SKUs', num: true, fmt: n0 },
-      { key: 'short', label: 'Short by (units)', num: true, fmt: n0 }, { key: 'excess', label: 'Above 90 days (units)', num: true, fmt: n0 }, { key: 'send', label: 'Warehouse can send', num: true, fmt: n0 }] : [])];
+    { key: 'fc', label: 'December forecast', num: true, fmt: n1 }, { key: 'stock', label: 'On shelf + transit', num: true, fmt: n0 }, { key: 'cover', label: 'Days of cover', num: true, fmt: cov },
+    ...(known ? [{ key: 'h', label: 'Stock health', render: v => <Health h={v} />, exportGet: r => r.h == null ? '' : HN[r.h] }, { key: 'sold3', label: 'Sold, last 3 months', num: true, fmt: n0 }, { key: 'risk', label: 'Risk SKUs', num: true, fmt: n0 }, { key: 'over', label: 'Overstock SKUs', num: true, fmt: n0 },
+      { key: 'short', label: 'Short by (units)', num: true, fmt: n0 }, { key: 'excess', label: 'Above 90 days (units)', num: true, fmt: n0 }, { key: 'send', label: 'Warehouse can send', num: true, fmt: n0 }] : [{ key: 'sold3', label: 'Sold, last 3 months', num: true, fmt: n0 }])];
   const skuCols = [{ key: 'size', label: 'Size' }, { key: 'sku', label: 'SKU' }, { key: 'fc', label: 'December forecast', num: true, fmt: v => n1(v) }, { key: 'sold3', label: 'Sold, last 3 months', num: true, fmt: n0 },
     { key: 'on_hand', label: 'On shelf', num: true, fmt: n0 }, { key: 'in_transit', label: 'In transit', num: true, fmt: n0 }, { key: 'cover', label: 'Days of cover', num: true, fmt: cov },
     ...(known ? [{ key: 'h', label: 'Stock health', render: v => <Health h={v} />, exportGet: r => r.h == null ? '' : HN[r.h] }, { key: 'short', label: 'Short by (units)', num: true, fmt: n0 }, { key: 'excess', label: 'Above 90 days (units)', num: true, fmt: n0 }, { key: 'send', label: 'Warehouse can send', num: true, fmt: n0 }] : [])];
@@ -295,12 +295,13 @@ function StoreRoles({ id, idx, openRole, onPlan }) {
     <div className="foldrow" style={{ gridTemplateColumns: '1fr' }}><div className="foldbar"><h2>Store health by category, size and colour</h2><button className="mini" onClick={() => tog('h')}>{hide.h ? 'Show' : 'Hide'}</button></div></div>
     {!hide.h && <div className="panel"><HealthByPanel hb={d.health} known={known} /></div>}
     <details className="how"><summary>How roles and health are decided</summary>
-      <div className="section-note" style={{ color: 'var(--text)' }}>
-        <p><b>Pattern</b> (ADI and CV²): Smooth = ADI below {idx.config.adi} and CV² below {idx.config.cv2}; Erratic = frequent but variable; Intermittent = infrequent but consistent; Lumpy = infrequent and variable. ADI = months observed ÷ months with sales (from the option's first sale). Needs at least 6 months of life.</p>
-        <p><b>Direction</b>: the latest 3 months (Aug–Oct 2026) against the previous months (up to 6, at least {idx.config.min_prior}). Growing above +{n0(100 * idx.config.grow)}%, Declining below {n0(100 * idx.config.decline)}%, otherwise Stable. No sales in the latest 3 months = No recent sales. Fewer than {idx.config.min_prior} earlier months = Insufficient data.</p>
-        <p><b>Role</b>: Core = Stable + Smooth. Opportunity = Growing, Stable + Intermittent or Lumpy (seasonal), or emerging (too little history but selling). Review = Declining, No recent sales, or Stable + Erratic. Growing + Intermittent or Lumpy is marked lower confidence. Roles are set for each style + colour in each store; its SKUs inherit the role.</p>
-        <p><b>Health</b> (per SKU): December forecast is the ML forecast for the whole month times the category season number. Risk = stock is at least 1 unit under {idx.config.risk_days} days of forecast. Overstock = at least 1 unit over {idx.config.over_days} days (stock with no demand counts). Only SKUs that have stock, or at least half a unit of demand in {idx.config.risk_days} days, are listed row by row; smaller sizes of a listed option are added into its demand as one line. Options with no stock and almost no demand are left out, so December demand here is a little below the Demand forecast tab, which covers every SKU.</p>
-        <p>Sales data end Oct 2026; stock is 27 Nov 2026. The thresholds are proposals. Units only.</p></div></details>
+      <ul className="howlist">
+        <li><b>Pattern</b>: how often an option sells. <b>Smooth</b> = sells most months, steadily (ADI under {idx.config.adi}, CV² under {idx.config.cv2}). <b>Erratic</b> = often, but variable. <b>Intermittent</b> = rarely, but steady. <b>Lumpy</b> = rarely and variable.</li>
+        <li><b>Direction</b>: last 3 months against the months before. <b>Growing</b> above +{n0(100 * idx.config.grow)}%, <b>Declining</b> below {n0(100 * idx.config.decline)}%, otherwise <b>Stable</b>. No sale in the last 3 months = No recent sales.</li>
+        <li><b>Role</b>: <b>Core</b> = Stable + Smooth. <b>Opportunity</b> = Growing, seasonal (Stable + Intermittent or Lumpy), or too new to judge. <b>Review</b> = Declining, no recent sales, or Stable + Erratic. <b>New to this store</b> = never sold here, sells elsewhere.</li>
+        <li><b>Health</b> (per SKU, against the December forecast): <b>Risk</b> = stock covers under {idx.config.risk_days} days. <b>Overstock</b> = over {idx.config.over_days} days. Otherwise <b>Safe</b>.</li>
+      </ul>
+      <p className="sub" style={{ margin: '4px 0 0' }}>Roles are set per style + colour; its SKUs inherit. Sales to Oct 2026, stock 27 Nov 2026. Thresholds are proposals. Units only.</p></details>
   </div>);
 }
 

@@ -155,3 +155,14 @@ h1{font-size:clamp(24px,2.4vw,34px);letter-spacing:-.6px}
 .foldrow{margin:clamp(10px,1.8vh,18px) 0 0;gap:clamp(12px,1.3vw,20px)}
 .foldbar{padding:clamp(6px,1.1vh,10px) 14px clamp(6px,1.1vh,10px) 22px;border-radius:16px}.foldbar h2{font-size:15px}
 .foldbar .mini{padding:6px 14px}
+
+/* role-card headers lead; the donut is secondary */
+.rolecard{border-width:0;overflow:hidden}
+.rolecard .rh{padding:clamp(10px,1.9vh,16px) 22px;border-bottom:none}
+.rolecard .rh b{color:#fff;font-size:clamp(17px,1.6vw,23px);letter-spacing:1.2px;font-weight:800}
+.rolecard .rh span{color:rgba(255,255,255,.88);font-size:13.5px;font-weight:600}
+.donutwrap svg{width:clamp(80px,16vh,142px)}
+.howlist{margin:8px 0 6px 18px;padding:0;line-height:1.6;font-size:13.5px;max-width:1100px}.howlist li{margin-bottom:5px}
+.rolecard .rh{gap:10px}
+.rolecard .rh b{font-size:clamp(13px,1.2vw,20px);letter-spacing:.6px;white-space:nowrap}
+.rolecard .rh span{font-size:12.5px;white-space:nowrap}
