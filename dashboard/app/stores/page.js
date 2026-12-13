@@ -337,6 +337,7 @@ function NetModal({ role, idx, onClose }) {
 }
 function AllStores({ idx, onOpen }) {
   const [role, setRole] = useState(null); const [hb, setHb] = useState(null);
+  const [show, setShow] = useState({}); const tg = k => setShow(x => ({ ...x, [k]: !x[k] }));   // both tables start folded
   const stores = idx.stores;
   const net = useMemo(() => { const c = {}; idx.roles.forEach(ro => { const a = { options: 0, skus: 0, safe: 0, risk: 0, over: 0, demand: 0, stock: 0, short: 0, excess: 0, cov: 0 }; stores.forEach(s => { const x = s.cards[ro]; Object.keys(a).forEach(k => { if (k !== 'cov') a[k] += x[k] || 0; }); a.cov += (x.covered || 0) / 100 * (x.demand || 0); }); a.covered = a.demand > 0 ? 100 * a.cov / a.demand : null; c[ro] = a; }); return c; }, [idx]);
   const dem = idx.roles.reduce((t, r) => t + net[r].demand, 0);
@@ -349,12 +350,12 @@ function AllStores({ idx, onOpen }) {
   return (<div>
     <Step n="★" open>Products by role, and the health of each (all stores)</Step>
     <RoleCards cards={net} roles={idx.roles} sel={role} onSel={setRole} demand={dem} />
-    <Step n={1} open>Stores at a glance (click a store to open it)</Step>
-    <ContribTable key={'all'} columns={cols} rows={rows} rowKey="id" onSelect={r => onOpen(r.id, null)} defaultSort={{ key: 'demand', dir: 'desc' }} maxHeight={520} exportName={`all_stores_overview`.replace(/\W+/g, '_')}
-      totals={{ store: 'Total', options: rows.reduce((t, r) => t + r.options, 0), skus: rows.reduce((t, r) => t + r.skus, 0), safe: rows.reduce((t, r) => t + r.safe, 0), risk: rows.reduce((t, r) => t + r.risk, 0), over: rows.reduce((t, r) => t + r.over, 0), demand: rows.reduce((t, r) => t + (r.demand || 0), 0) }} />
+    <Step n={1} open={!!show.s} onToggle={() => tg('s')}>Stores at a glance (click a store to open it)</Step>
+    {show.s && <ContribTable key={'all'} columns={cols} rows={rows} rowKey="id" onSelect={r => onOpen(r.id, null)} defaultSort={{ key: 'demand', dir: 'desc' }} maxHeight={520} exportName={`all_stores_overview`.replace(/\W+/g, '_')}
+      totals={{ store: 'Total', options: rows.reduce((t, r) => t + r.options, 0), skus: rows.reduce((t, r) => t + r.skus, 0), safe: rows.reduce((t, r) => t + r.safe, 0), risk: rows.reduce((t, r) => t + r.risk, 0), over: rows.reduce((t, r) => t + r.over, 0), demand: rows.reduce((t, r) => t + (r.demand || 0), 0) }} />}
     {role && <NetModal role={role} idx={idx} onClose={() => setRole(null)} />}
-    <Step n="♥" open>Network health by category, size and colour</Step>
-    <HealthByPanel hb={idx.network} known />
+    <Step n="♥" open={!!show.h} onToggle={() => tg('h')}>Network health by category, size and colour</Step>
+    {show.h && <HealthByPanel hb={idx.network} known />}
   </div>);
 }
 
