@@ -45,12 +45,15 @@ STEPS=(
 "12|19_export_store_plan.py|Export store plan to the dashboard"
 "13|23_fullmonth_backtest.py|Full-month ML back-test vs actual Aug-Oct (slow, about 30 min)"
 "14|24_fullmonth_eval.py|Score the back-test against actual sales"
-"15|25_fullmonth_final.py|December full-month ML forecast (final model)"
-"16|26_export_forecast_ml.py|Export Demand forecast tab files (ML) and accuracy file"
-"17|22_export_restock_by_store.py|Export Restock tab files"
-"18|27_roles_health.py|Roles (Core/Opportunity/Review) and stock health for the Stores tab"
-"19|28_network_roles.py|Network role files for the All stores view (options and SKUs, all stores)"
-"20|11_glossary.py|Glossary file"
+"15|25_fullmonth_final.py|December full-month ML forecast (Sandeep's model; replaced in step 18 by the improved one)"
+"16|30_accuracy_backtest.py|Accuracy work: train/tune/test back-test of model variants (May-Jun tune, Jul-Oct test)"
+"17|31_accuracy_select.py|Accuracy work: choose the set-up per store cohort on the tune months, score on the test months"
+"18|33_final_forecast.py|Improved December forecast (same output file as step 15)"
+"19|26_export_forecast_ml.py|Export Demand forecast tab files (ML) and accuracy file"
+"20|22_export_restock_by_store.py|Export Restock tab files"
+"21|27_roles_health.py|Roles (Core/Opportunity/Review) and stock health for the Stores tab"
+"22|28_network_roles.py|Network role files for the All stores view (options and SKUs, all stores)"
+"23|11_glossary.py|Glossary file"
 )
 
 mkdir -p logs; LOG="logs/run_$(date +%Y%m%d_%H%M%S).txt"
@@ -80,5 +83,5 @@ if [ "$PUBLISH" = 1 ]; then
   git add -A && git commit -m "Refresh with new data" && git push || { echo "git step failed"; exit 1; }
   (cd dashboard && vercel deploy --prod --yes) || { echo "Vercel deploy failed"; exit 1; }
 else
-  echo "Not published. To publish later: bash run_pipeline.sh --from 21 --publish   (or push and deploy by hand)"
+  echo "Not published. To publish later: bash run_pipeline.sh --from 24 --publish   (or push and deploy by hand)"
 fi

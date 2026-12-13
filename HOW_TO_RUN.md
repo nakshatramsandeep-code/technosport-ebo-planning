@@ -59,3 +59,8 @@ The live site is https://technosport-dashboard.vercel.app. Anyone with the link 
 - `data_clean/warehouse_clean.parquet` is not built by any script yet. It must already exist, or step 9 fails.
 - Not yet tested end to end on different data.
 - Targets, thresholds and the festival and season numbers are proposals, not agreed values.
+
+## Without the original sales master (Phase 11)
+If only the bill file and the stock report are available: run `01_inventory.py`, then `00_rebuild_from_bills.py` (instead of step 2), then 03, 04, 05, 18, `29_prep_reference.py`, then `30_accuracy_backtest.py`, `31_accuracy_select.py`, `33_final_forecast.py`, `27_roles_health.py`, `28_network_roles.py`.
+Stop the local dashboard (`npm run dev`) while 27 writes its files: on Windows the dev server's file watcher can block the writes.
+`33_final_forecast.py` replaces `25_fullmonth_final.py` as the forecast the dashboard uses. Results and before/after accuracy: `outputs/phase11/PHASE11_REPORT.md`.

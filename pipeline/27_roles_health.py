@@ -85,7 +85,7 @@ F['fc'] = F.pred_rcat.astype(float) * F.Category.map(season).fillna(1.0)
 K = pd.read_parquet('outputs/phase2/store_item_status.parquet', columns=['Store', 'SKU', 'on_hand', 'in_transit']); K['Store'] = K.Store.astype(str); K = K[K.Store.isin(sid)]
 stock_stores = set(K.Store)
 R = pd.read_csv('outputs/phase4/restock_need_and_send.csv.gz', usecols=['Store', 'SKU', 'send']); R = R[R.send > 0].groupby(['Store', 'SKU']).send.sum().reset_index()
-G = F[['Store', 'SKU', 'fc']].merge(K, on=['Store', 'SKU'], how='outer').merge(S3, on=['Store', 'SKU'], how='left').merge(R, on=['Store', 'SKU'], how='left')
+G = F[['Store', 'SKU', 'fc']].merge(K, on=['Store', 'SKU'], how='outer').merge(S3, on=['Store', 'SKU'], how='left').merge(R, on=['Store', 'SKU'], how='outer')   # outer: every planned send line is kept, even for a SKU outside the forecast set
 G[['fc', 'on_hand', 'in_transit', 'sold3', 'send']] = G[['fc', 'on_hand', 'in_transit', 'sold3', 'send']].fillna(0)
 G = G.merge(D[['SKU', 'opt', 'Category', 'Style', 'Colour', 'size']], on='SKU', how='left')
 m_ = G.opt.isna()   # SKUs missing from the item master: derive style / colour / size from the SKU code (same fallback as above)
@@ -97,7 +97,7 @@ G['short'] = np.where(G.known, np.maximum(0, rnd(need30 - G.stock)), 0); G['exce
 G['h'] = np.where(G.short >= 1, 1, np.where(G.excess >= 1, 2, 0))      # 0 safe, 1 risk, 2 overstock
 G['cover'] = np.where(G.fc > 0, G.stock / (G.fc / DAYS), np.nan)
 G['rkey'] = G.Store + '@@' + G.opt; G['role'] = G.rkey.map(ROLE).fillna('New to this store')
-keep = (G.stock > 0) | (G.short >= 1) | ((~G.known) & (G.fc * RISK_DAYS / DAYS >= 0.5))     # listed = SKUs with stock or meaningful demand
+keep = (G.stock > 0) | (G.short >= 1) | (G.send > 0) | ((~G.known) & (G.fc * RISK_DAYS / DAYS >= 0.5))     # listed = SKUs with stock or meaningful demand
 U = G[~keep & (G.fc > 0)].copy(); G = G[keep].copy()      # U = no stock and under half a unit of demand: counted in option and card demand, not listed row by row
 UBY = {k: v for k, v in U.groupby('Store')}
 HN = ['Safe', 'Risk', 'Overstock']; ROLES = ['Core', 'Opportunity', 'Review', 'New to this store']

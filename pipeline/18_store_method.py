@@ -253,7 +253,9 @@ chk = [('options with sales history', len(h), 2321), ('options selling now (sale
        ('valid share of carried', round(100 * h[h.carried].valid.mean(), 1), 93)]
 for a, b, c in chk: print(f'{a:45s} mine {b!s:>9}   document {c!s:>7}')
 print('movement units (SKU level):', hs.merge(h[['opt', 'movement']], on='opt').groupby('movement').planned.sum().to_dict(), ' doc: Fast 9,636  Medium 1,574')
-# pattern cross-check against the company's Store Colour file
+# pattern cross-check against the company's Store Colour file (optional: skipped when the summary workbook is not available)
+import os, sys
+if not os.path.exists('data_raw/summaries/TechnoSport - Store Colour.xlsx'): print('\nStore Colour file not available: cross-check skipped'); sys.exit(0)
 sc = pd.read_excel('data_raw/summaries/TechnoSport - Store Colour.xlsx', usecols=['Store', 'Style', 'Colour', 'ADI', 'CV2 Positive Sales', 'Demand Pattern'])
 sc['opt_s'] = sc.Style.astype(str) + '|' + sc.Colour.astype(str)
 hh = h.copy(); hh['opt_s'] = hh.Style + '|' + hh.Colour

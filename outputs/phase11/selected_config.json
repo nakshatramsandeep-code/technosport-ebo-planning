@@ -1,0 +1,98 @@
+{
+ "level": {
+  "new (<=3 months)": {
+   "level": "L_rf",
+   "mix": 0.0,
+   "factor": 1.0,
+   "tune_wape": 0.29146042466163635,
+   "tune_wape_current": 0.3049095571041107
+  },
+  "growing (4-9 months)": {
+   "level": "L_avg",
+   "mix": 0.0,
+   "factor": 1.0,
+   "tune_wape": 0.2573283314704895,
+   "tune_wape_current": 0.2684500217437744
+  },
+  "established (10+ months)": {
+   "level": "L_base",
+   "mix": 0.0,
+   "factor": 0.9264346361160278,
+   "tune_wape": 0.21293558180332184,
+   "tune_wape_current": 0.2317025065422058
+  }
+ },
+ "item": {
+  "new (<=3 months) | sold here before": {
+   "model": "rec",
+   "w": [
+    0.5,
+    0.5
+   ],
+   "candidate": "rec+lgb",
+   "tune_coverage": 0.4394056620502149,
+   "tune_coverage_current": 0.43455276590540115
+  },
+  "new (<=3 months) | new to store": {
+   "model": "rec",
+   "w": [
+    0.5,
+    0.5
+   ],
+   "candidate": "rec+lgb",
+   "tune_coverage": 0.4394056620502149,
+   "tune_coverage_current": 0.43455276590540115
+  },
+  "growing (4-9 months) | sold here before": {
+   "model": "rec",
+   "w": [
+    0.5,
+    0.5
+   ],
+   "candidate": "rec+lgb",
+   "tune_coverage": 0.4394056620502149,
+   "tune_coverage_current": 0.43455276590540115
+  },
+  "growing (4-9 months) | new to store": {
+   "model": "rec",
+   "w": [
+    0.5,
+    0.5
+   ],
+   "candidate": "rec+lgb",
+   "tune_coverage": 0.4394056620502149,
+   "tune_coverage_current": 0.43455276590540115
+  },
+  "established (10+ months) | sold here before": {
+   "model": "rec",
+   "w": [
+    0.5,
+    0.5
+   ],
+   "candidate": "rec+lgb",
+   "tune_coverage": 0.4394056620502149,
+   "tune_coverage_current": 0.43455276590540115
+  },
+  "established (10+ months) | new to store": {
+   "model": "rec",
+   "w": [
+    0.5,
+    0.5
+   ],
+   "candidate": "rec+lgb",
+   "tune_coverage": 0.4394056620502149,
+   "tune_coverage_current": 0.43455276590540115
+  }
+ },
+ "best_xgb_variant": "rec",
+ "tune_months": [
+  "May 2026",
+  "Jun 2026"
+ ],
+ "test_months": [
+  "Jul 2026",
+  "Aug 2026",
+  "Sep 2026",
+  "Oct 2026"
+ ]
+}

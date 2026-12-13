@@ -18,3 +18,8 @@ reference_from_colab/
 !outputs/phase6/
 !outputs/phase6/*
 logs/
+!outputs/phase11/
+!outputs/phase11/selected_config.json
+!outputs/phase11/accuracy_summary.csv
+!outputs/phase11/accuracy_by_month.csv
+!outputs/phase11/accuracy_by_segment.csv

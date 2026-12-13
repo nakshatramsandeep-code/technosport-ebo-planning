@@ -12,7 +12,9 @@ ns=M[M.Status!='Sold']
 excl.append(('Never sold rows (no store, all zero)',len(ns),0.0,'Kept as item list only (never_sold_items.csv). They have no store, so they cannot be store x SKU history.'))
 S=M[M.Status=='Sold'].copy()
 # 2. attribute repair --------------------------------------------------------------------
-SS=pd.read_parquet(P+'TechnoSport_Store_SKU__Store_SKU.parquet')[['SKU ID','Category','Style','Colour','Size','Description']]
+import os
+_SSF=P+'TechnoSport_Store_SKU__Store_SKU.parquet'   # optional: absent when the master was rebuilt from bills (00_rebuild_from_bills.py)
+SS=pd.read_parquet(_SSF)[['SKU ID','Category','Style','Colour','Size','Description']] if os.path.exists(_SSF) else pd.DataFrame(columns=['SKU ID','Category','Style','Colour','Size','Description'],dtype=str)
 SS=SS.drop_duplicates('SKU ID'); 
 bad=S.Style.eq('NOT IN MASTER')|S.Category.eq('NOT IN MASTER')
 fix={}
@@ -70,11 +72,13 @@ dim.to_parquet('data_clean/dim_sku.parquet'); dim.to_csv(O+'dim_sku.csv',index=F
 ns[['SKU','Description','Category','Style','Colour','Size']].to_csv(O+'never_sold_items.csv',index=False)
 # 5. reconciliations -----------------------------------------------------------------------
 canon_total=S[MC].sum().sum(); rec=[('Canonical (master, Sold rows)','-',canon_total,0.0)]
-tr=pd.read_parquet(P+'TechnoSport_Network_Trend__Network_Trend.parquet'); rec.append(('Network Trend','Total Units Sold',tr['Total Units Sold'].sum(),tr['Total Units Sold'].sum()-canon_total))
+if os.path.exists(P+'TechnoSport_Network_Trend__Network_Trend.parquet'):
+    tr=pd.read_parquet(P+'TechnoSport_Network_Trend__Network_Trend.parquet'); rec.append(('Network Trend','Total Units Sold',tr['Total Units Sold'].sum(),tr['Total Units Sold'].sum()-canon_total))
 rec.append(('Bill x SKU (2,222,030 bill lines)','Units',B.Units.sum(),B.Units.sum()-canon_total))
 for nm,f in [('Store SKU','TechnoSport_Store_SKU__Store_SKU'),('Store Combinations','TechnoSport_Store_Combinations__Store_Combinations'),
              ('Store Style','TechnoSport_Store_Style__Store_Style'),('Store Colour','TechnoSport_Store_Colour__Store_Colour'),('Store Size','TechnoSport_Store_Size__Store_Size'),
              ('Network SKU','TechnoSport_Network_SKU__Network_SKU'),('Network Style','TechnoSport_Network_Style__Network_Style'),('Network Colour','TechnoSport_Network_Colour__Network_Colour'),('Network Size','TechnoSport_Network_Size__Network_Size')]:
+    if not os.path.exists(P+f+'.parquet'): continue   # summary workbook not available
     d=pd.read_parquet(P+f+'.parquet'); cols=[c for c in MC if c in d.columns]
     t=d[cols].apply(pd.to_numeric,errors='coerce').sum().sum(); rec.append((nm,f'{len(cols)} month cols, {len(d)} rows',t,t-canon_total))
 R=pd.DataFrame(rec,columns=['source','what','total_units','diff_vs_canonical']); R.to_csv(O+'reconciliation_totals.csv',index=False); print(R.to_string())
