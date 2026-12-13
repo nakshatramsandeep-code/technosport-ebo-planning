@@ -11,8 +11,8 @@ const MV = { Fast: 'mv-fast', Medium: 'mv-medium', Slow: 'mv-slow' };
 const Move = ({ v }) => <span className={MV[v] || ''}>{v === 'Fast' ? '▲ ' : v === 'Slow' ? '▼ ' : v === 'Medium' ? '● ' : ''}{v}</span>;
 const Dir = ({ v }) => <span className={v === 'Growing' ? 'dir-up' : v === 'Declining' || v === 'Stopped selling' ? 'dir-down' : ''}>{v === 'Growing' ? '▲ ' : v === 'Declining' ? '▼ ' : v === 'Flat' ? '● ' : ''}{v}</span>;
 const Step = ({ n, open = true, onToggle, onClose, children }) => <div className="step"><span className="n">{n}</span><h2 style={{ margin: 0 }}>{children}</h2>
-  {onToggle && <button className="mini" onClick={onToggle} title={open ? 'Fold this section away' : 'Open this section'}>{open ? '▲ Hide' : '▼ Show'}</button>}
-  {onClose && <button className="mini" onClick={onClose} title="Close this section">✕ Close</button>}</div>;
+  {onToggle && <button className="mini" onClick={onToggle} title={open ? 'Fold this section away' : 'Open this section'}>{open ? 'Hide' : 'Show'}</button>}
+  {onClose && <button className="mini" onClick={onClose} title="Close this section">Close</button>}</div>;
 
 function Shares({ names, sold, plan, height, soldName = 'Sold, last 3 months', planName = 'Units to hold (plan)' }) {
   const lab = v => n1(v) + '%';
@@ -156,8 +156,9 @@ function StorePlan({ id, rules }) {
 }
 
 // ===================== Roles (Core / Opportunity / Review) and stock health (Safe / Risk / Overstock) =====================
-const HC = ['#0aac23', '#dc3c3d', '#257de0']; const HN = ['Safe', 'Risk', 'Overstock'];
-const RC = { Core: '#6a4ce2', Opportunity: '#f2a600', Review: '#8a8f98', 'New to this store': '#b7bcc4' };
+const HC = ['#16a34a', '#dc2626', '#2563eb']; const HN = ['Safe', 'Risk', 'Overstock'];
+const RC = { Core: '#5b43d0', Opportunity: '#b4530a', Review: '#57534e', 'New to this store': '#0f766e' };
+const RBTN = { Core: 'Always carry', Opportunity: 'Test and watch', Review: 'Review assortment', 'New to this store': 'Range candidates' };
 const RDEF = {
   Core: 'Stable demand and smooth sales. The store should always carry these.',
   Opportunity: 'Growing, seasonal, or too new to judge. Worth testing and watching.',
@@ -177,25 +178,37 @@ function Modal({ title, onClose, children }) {
     window.addEventListener('keydown', h); const prev = document.body.style.overflow; document.body.style.overflow = 'hidden';
     return () => { window.removeEventListener('keydown', h); document.body.style.overflow = prev; };
   }, [onClose]);
-  return <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.62)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18 }}>
-    <div role="dialog" aria-modal="true" onClick={e => e.stopPropagation()} style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 14, width: 'min(1280px, 100%)', maxHeight: '92vh', overflow: 'auto', boxShadow: '0 24px 70px rgba(0,0,0,.55)' }}>
+  return <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(23,26,44,.45)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18 }}>
+    <div role="dialog" aria-modal="true" onClick={e => e.stopPropagation()} style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 24, width: 'min(1280px, 100%)', maxHeight: '92vh', overflow: 'auto', boxShadow: '0 24px 70px rgba(0,0,0,.55)' }}>
       <div style={{ position: 'sticky', top: 0, zIndex: 2, background: 'var(--surface)', borderBottom: '1px solid var(--line)', padding: '12px 20px', display: 'flex', alignItems: 'center', gap: 12 }}>
         <h2 style={{ margin: 0, flex: 1, fontSize: 18 }}>{title}</h2>
-        <button className="mini" onClick={onClose} title="Close (Esc)" style={{ fontSize: 13, padding: '5px 14px' }}>✕ Close</button></div>
+        <button className="mini" onClick={onClose} title="Close (Esc)" style={{ fontSize: 13, padding: '5px 14px' }}>Close</button></div>
       <div style={{ padding: '4px 20px 22px' }}>{children}</div>
     </div>
   </div>;
 }
+function Donut({ safe, risk, over, total, size = 180, stroke = 24 }) {
+  const r = (size - stroke) / 2, cx = size / 2, C2 = 2 * Math.PI * r, sum = safe + risk + over || 1;
+  let off = 0;
+  const seg = [[safe, HC[0]], [risk, HC[1]], [over, HC[2]]].filter(x => x[0] > 0).map(([v, col], k) => { const len = C2 * v / sum; const el = <circle key={k} cx={cx} cy={cx} r={r} fill="none" stroke={col} strokeWidth={stroke} strokeDasharray={`${len} ${C2 - len}`} strokeDashoffset={-off} transform={`rotate(-90 ${cx} ${cx})`} />; off += len; return el; });
+  return <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`${n0(safe)} safe, ${n0(risk)} risk, ${n0(over)} overstock SKUs`}>
+    <circle cx={cx} cy={cx} r={r} fill="none" stroke="#eef1f8" strokeWidth={stroke} />{seg}
+    <text x={cx} y={cx + 2} textAnchor="middle" fontSize="26" fontWeight="800" fill="#171a2c">{n0(total)}</text>
+    <text x={cx} y={cx + 22} textAnchor="middle" fontSize="13" fill="#6b7188">SKUs</text></svg>;
+}
 function RoleCards({ cards, roles, sel, onSel, demand, known = true }) {
   return <div className="rolegrid">
-    {roles.map(ro => { const c = cards[ro]; const on = sel === ro; return (
-      <div key={ro} onClick={() => onSel(on ? null : ro)} className="card" style={{ cursor: 'pointer', borderWidth: 2, borderColor: on ? RC[ro] : undefined, background: on ? 'var(--surface2)' : undefined, padding: '30px 18px 22px', minHeight: 230, position: 'relative', minWidth: 0 }} title="Click to open the options and SKUs in this card">
-        <div className="sub" style={{ position: 'absolute', top: 10, right: 14, fontSize: 12.5 }}><b style={{ fontSize: 19, color: 'var(--text)' }}>{n0(c.skus)}</b> SKUs · {n0(c.options)} options</div>
-        <div style={{ textAlign: 'center', margin: '14px 0 10px', minHeight: 'clamp(42px, 4.2vw, 64px)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><b style={{ fontSize: 'clamp(18px, 1.9vw, 28px)', color: RC[ro], letterSpacing: .5, lineHeight: 1.15 }}>{ro.toUpperCase()}</b></div>
-        <div className="sub" style={{ margin: '0 auto 20px', minHeight: 54, textAlign: 'center', maxWidth: 360, fontSize: 13.5 }}>{RDEF[ro]}</div>
-        {known ? <><HealthBar safe={c.safe} risk={c.risk} over={c.over} height={12} />
-          <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '2px 8px', fontSize: 13.5, marginTop: 8 }}><span style={{ color: HC[0] }}>Safe {n0(c.safe)}</span><span style={{ color: HC[1] }}>Risk {n0(c.risk)}</span><span style={{ color: HC[2] }}>Overstock {n0(c.over)}</span></div></>
-          : <div className="sub" style={{ textAlign: 'center' }}>Stock could not be matched for this store, so health is not shown.</div>}
+    {roles.map(ro => { const c = cards[ro]; const tot = c.safe + c.risk + c.over || 1; const on = sel === ro; return (
+      <div key={ro} onClick={() => onSel(on ? null : ro)} className="rolecard" style={{ borderColor: on ? RC[ro] : undefined }} title="Click to open the options and SKUs">
+        <div className="rh"><b style={{ color: RC[ro] }}>{ro.toUpperCase()}</b><span>{n0(c.options)} options</span></div>
+        <div className="rb">
+          {known ? <div className="donutwrap"><Donut safe={c.safe} risk={c.risk} over={c.over} total={c.skus} /></div>
+            : <div className="donutwrap" style={{ alignItems: 'center', minHeight: 180 }}><div style={{ textAlign: 'center' }}><div style={{ fontSize: 26, fontWeight: 800 }}>{n0(c.skus)}</div><div className="sub" style={{ margin: 0 }}>SKUs</div></div></div>}
+          <div className="rd">{RDEF[ro]}</div>
+          {known ? <div className="legend">{[['Safe', c.safe, 0], ['Risk', c.risk, 1], ['Overstock', c.over, 2]].map(([nm, v, k]) => <div className="lr" key={nm}><span className="sq" style={{ background: HC[k] }} /><span>{nm}</span><span className="ct">{n0(v)}</span><span className="pc">{Math.round(100 * v / tot)}%</span></div>)}</div>
+            : <div className="sub" style={{ textAlign: 'center' }}>Stock could not be matched for this store, so health is not shown.</div>}
+          <button className="rolebtn" style={{ background: RC[ro] }} onClick={e => { e.stopPropagation(); onSel(on ? null : ro); }}>{RBTN[ro]}</button>
+        </div>
       </div>); })}
   </div>;
 }
@@ -222,7 +235,7 @@ function HealthByPanel({ hb, known }) {
 function StoreRoles({ id, idx, openRole, onPlan }) {
   const s = useData(`sh/${id}.json`);
   const [role, setRole] = useState(openRole || null); const [det, setDet] = useState('All'); const [hf, setHf] = useState('All'); const [topOnly, setTop] = useState(false); const [oi, setOi] = useState(null);
-  const [hide, setHide] = useState({}); const tog = k => setHide(h => ({ ...h, [k]: !h[k] }));
+  const [hide, setHide] = useState({ h: true }); const tog = k => setHide(h => ({ ...h, [k]: !h[k] }));   // health panel starts folded
   useEffect(() => { setRole(openRole || null); setOi(null); setDet('All'); setHf('All'); setTop(false); }, [id, openRole]);
   const d = s.data; const LK = idx.lk;
   const opts = useMemo(() => d ? d.options.rows.map((r, n) => { const o = Object.fromEntries(d.options.cols.map((c, i) => [c, r[i]]));
@@ -254,10 +267,7 @@ function StoreRoles({ id, idx, openRole, onPlan }) {
     {S.months_observed < 6 && <div className="note">{S.store} has only {S.months_observed} month(s) of sales history, so most of its products can only be judged as "emerging".</div>}
     {S.stock_unconfirmed && <div className="note">The stock-to-store match for this store is unconfirmed, so stock health may be off.</div>}
     {!known && <div className="note">Stock could not be matched for this store, so roles are shown but stock health is not.</div>}
-    <Step n="★" open={!hide.c} onToggle={() => tog('c')}>Products by role, and the health of each</Step>
-    {!hide.c && <>
-      <RoleCards cards={S.cards} roles={idx.roles} sel={role} onSel={pickRole} demand={T.demand} known={known} />
-    </>}
+    <RoleCards cards={S.cards} roles={idx.roles} sel={role} onSel={pickRole} demand={T.demand} known={known} />
 
     {role && <Modal title={<><span style={{ color: RC[role] }}>{role.toUpperCase()}</span> · options (style + colour)</>} onClose={() => pickRole(null)}>
       <p className="section-note">{RDEF[role]} Sorted by December demand, highest first. {hf === 'Overstock' ? 'Overstock view: lowest demand first, biggest extra stock first when demand is the same.' : 'Pick Overstock to see the opposite order.'} <b>Click an option</b> for its SKUs (sizes). ★ = top seller (the options that make the first 50% of the store's last-3-month units).</p>
@@ -276,8 +286,8 @@ function StoreRoles({ id, idx, openRole, onPlan }) {
     </>}
     </Modal>}
 
-    <Step n="♥" open={!hide.h} onToggle={() => tog('h')}>Store health by category, size and colour</Step>
-    {!hide.h && <HealthByPanel hb={d.health} known={known} />}
+    <div className="foldrow" style={{ gridTemplateColumns: '1fr' }}><div className="foldbar"><h2>Store health by category, size and colour</h2><button className="mini" onClick={() => tog('h')}>{hide.h ? 'Show' : 'Hide'}</button></div></div>
+    {!hide.h && <div className="panel"><HealthByPanel hb={d.health} known={known} /></div>}
     <details className="how"><summary>How roles and health are decided</summary>
       <div className="section-note" style={{ color: 'var(--text)' }}>
         <p><b>Pattern</b> (ADI and CV²): Smooth = ADI below {idx.config.adi} and CV² below {idx.config.cv2}; Erratic = frequent but variable; Intermittent = infrequent but consistent; Lumpy = infrequent and variable. ADI = months observed ÷ months with sales (from the option's first sale). Needs at least 6 months of life.</p>
@@ -348,14 +358,15 @@ function AllStores({ idx, onOpen }) {
   const mk = rl => stores.map(s => { const c = rl ? s.cards[rl] : { ...s.total, options: s.options }; return { id: s.id, store: s.store, options: c.options, skus: c.skus, safe: c.safe, risk: c.risk, over: c.over, demand: c.demand, covered: c.covered, share: rl && s.total.demand > 0 ? 100 * (c.demand || 0) / s.total.demand : null }; });
   const rows = mk(null), roleRows = role ? mk(role) : [];
   return (<div>
-    <Step n="★" open>Products by role, and the health of each (all stores)</Step>
     <RoleCards cards={net} roles={idx.roles} sel={role} onSel={setRole} demand={dem} />
-    <Step n={1} open={!!show.s} onToggle={() => tg('s')}>Stores at a glance (click a store to open it)</Step>
+    <div className="foldrow">
+      <div className="foldbar"><h2>Stores at a glance</h2><button className="mini" onClick={() => tg('s')}>{show.s ? 'Hide' : 'Show'}</button></div>
+      <div className="foldbar"><h2>Network health by category, size and colour</h2><button className="mini" onClick={() => tg('h')}>{show.h ? 'Hide' : 'Show'}</button></div>
+    </div>
     {show.s && <ContribTable key={'all'} columns={cols} rows={rows} rowKey="id" onSelect={r => onOpen(r.id, null)} defaultSort={{ key: 'demand', dir: 'desc' }} maxHeight={520} exportName={`all_stores_overview`.replace(/\W+/g, '_')}
       totals={{ store: 'Total', options: rows.reduce((t, r) => t + r.options, 0), skus: rows.reduce((t, r) => t + r.skus, 0), safe: rows.reduce((t, r) => t + r.safe, 0), risk: rows.reduce((t, r) => t + r.risk, 0), over: rows.reduce((t, r) => t + r.over, 0), demand: rows.reduce((t, r) => t + (r.demand || 0), 0) }} />}
     {role && <NetModal role={role} idx={idx} onClose={() => setRole(null)} />}
-    <Step n="♥" open={!!show.h} onToggle={() => tg('h')}>Network health by category, size and colour</Step>
-    {show.h && <HealthByPanel hb={idx.network} known />}
+    {show.h && <div className="panel"><HealthByPanel hb={idx.network} known /></div>}
   </div>);
 }
 

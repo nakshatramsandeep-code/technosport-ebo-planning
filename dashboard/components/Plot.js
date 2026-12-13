@@ -6,7 +6,7 @@ const P = dynamic(() => import('./PlotInner'), { ssr: false, loading: () => <div
 export default function Plot({ data, layout = {}, height = 320 }) {
   const [dark, setDark] = useState(false);
   useEffect(() => { const m = window.matchMedia('(prefers-color-scheme: dark)'); setDark(m.matches); const f = e => setDark(e.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []);
-  const ink = dark ? '#efefef' : '#191919', mute = dark ? '#9c9c9c' : '#666', grid = dark ? '#2e2e2e' : '#e8ebef';
+  const ink = '#171a2c', mute = '#6b7188', grid = '#e8ebf3';   // light theme only
   const lay = {
     height, margin: { l: 56, r: 16, t: 16, b: 44 }, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
     font: { color: ink, size: 12 }, legend: { orientation: 'h', y: -0.22, font: { color: mute } }, hovermode: 'closest',
