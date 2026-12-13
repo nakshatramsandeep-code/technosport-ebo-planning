@@ -39,7 +39,7 @@ bash run_pipeline.sh
 - `--from 5` restarts at step 5 (the script tells you this command if a step fails).
 - `--skip-clean` skips the four data-cleaning steps (step 1 alone takes about 17 minutes).
 
-The ML forecast steps (13 to 15) are the slow part, about 35 minutes together. The Demand forecast tab is now built from the ML forecast (steps 13 to 16); the older formula scripts 20 and 21 are no longer part of the run. Step 18 builds the Stores tab (roles and stock health) from the forecast, the stock and the restock plan, so it must come after steps 15 and 17.
+The ML forecast steps (13 to 15) are the slow part, about 35 minutes together. The Demand forecast tab is now built from the ML forecast (steps 13 to 16); the older formula scripts 20 and 21 are no longer part of the run. Step 18 builds the role and stock-health files for the dashboard from the forecast, the stock and the restock plan, so it must come after steps 15 and 17. Step 19 adds up those store files for the All stores view, so it must come after step 18. The dashboard is now one page: the store dropdown at the top right, with All stores as the network view.
 
 Results go to `outputs/`, trained models to `models/`, dashboard files to `dashboard/public/data/`. A log is saved in `logs/`.
 
@@ -50,7 +50,7 @@ Results go to `outputs/`, trained models to `models/`, dashboard files to `dashb
 ## 6. Publish
 Only after the check. Either let the script do it:
 ```
-bash run_pipeline.sh --from 20 --publish
+bash run_pipeline.sh --from 21 --publish
 ```
 or by hand: `git add -A`, `git commit -m "Refresh"`, `git push`, then `vercel deploy --prod --yes` from the `dashboard` folder.
 The live site is https://technosport-dashboard.vercel.app. Anyone with the link can see the result files.

@@ -50,3 +50,7 @@ td.tot{font-weight:700;background:var(--surface2);position:sticky;bottom:0}
 details.how{margin:14px 0}details.how summary{cursor:pointer;color:var(--accent)}
 .section-note{max-width:980px;color:var(--muted);margin:2px 0 10px}
 .step h2{flex:1}.mini{font-size:12px;padding:3px 11px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--text);cursor:pointer;white-space:nowrap}.mini:hover{border-color:var(--accent);color:var(--accent)}
+
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}.topbar h1{margin:0}.topbar select{margin-left:auto}
+.rolegrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:14px}
+@media (max-width:900px){.rolegrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
