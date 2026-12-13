@@ -135,3 +135,23 @@ tr.click:hover td,tbody tr:hover td{transition:background .12s ease}
 .tile .th2 b{color:var(--ink-blue);font-size:15px}.tile .th2 span{color:var(--muted);font-size:12.5px;white-space:nowrap}
 .tile .tb2{padding:14px 20px 18px}.tile .plab{margin:2px 0 12px}
 .dual{display:grid;grid-template-columns:38px 1fr 54px;align-items:center;gap:8px;font-size:12.5px;margin-top:6px;color:var(--muted)}.dual .bar{height:10px;min-width:0}.dual em{font-style:normal;text-align:right;color:var(--text);font-weight:600}
+
+/* ================= compact, one-screen layout (sizes follow the window height) ================= */
+.banner{padding:12px 28px 0;gap:8px 26px;font-size:13px}
+.page{padding:10px 28px 18px}
+h1{font-size:clamp(24px,2.4vw,34px);letter-spacing:-.6px}
+.topbar .sub{margin:2px 0 0;font-size:13px}
+.topbar select{padding:7px 12px;min-width:280px!important}
+.rolegrid{gap:clamp(12px,1.3vw,20px);margin-top:clamp(8px,1.6vh,16px)}
+.rolecard{border-radius:20px}
+.rolecard .rh{padding:clamp(8px,1.5vh,13px) 22px}
+.rolecard .rh b{font-size:clamp(14px,1.1vw,17px)}.rolecard .rh span{font-size:13px}
+.rolecard .rb{padding:clamp(8px,1.8vh,16px) 22px clamp(10px,2vh,18px)}
+.donutwrap{margin:0 0 clamp(4px,1.2vh,10px)}
+.donutwrap svg{width:clamp(88px,19vh,170px);height:auto}
+.rolecard .rd{min-height:0;font-size:clamp(12px,1.05vw,14px);line-height:1.4;margin-bottom:clamp(6px,1.5vh,12px)}
+.legend{gap:clamp(2px,.7vh,6px);margin-bottom:clamp(8px,1.8vh,14px)}.legend .lr{font-size:clamp(12px,1vw,14px)}
+.rolebtn{padding:clamp(9px,1.7vh,13px) 10px;font-size:clamp(13px,1vw,15px);border-radius:13px}
+.foldrow{margin:clamp(10px,1.8vh,18px) 0 0;gap:clamp(12px,1.3vw,20px)}
+.foldbar{padding:clamp(6px,1.1vh,10px) 14px clamp(6px,1.1vh,10px) 22px;border-radius:16px}.foldbar h2{font-size:15px}
+.foldbar .mini{padding:6px 14px}
