@@ -70,14 +70,14 @@ function StorePlan({ id, rules }) {
   const mvCount = k => t ? opts.filter(o => o.t === ti && (k === 'All' || o.movement === k)).length : 0;
 
   return (<div>
-    <div className="grid g4" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))" }}>
+    <div className="kpis">
       <Kpi label="Options to carry" value={n0(S.options_carried)} note={`${n0(S.carried_hero)} are in hero styles · an option = one style in one colour`} />
       <Kpi label="Units to hold (60 days)" value={n0(S.planned_units)} note={`about ${n1(S.planned_days)} days of expected sales`} />
       <Kpi label="On shelf + in transit" value={n0(S.on_hand_in_plan)} note="for those same SKUs, 27 Nov stock" />
       <Kpi label="Units required" value={n0(S.required)} note="to hold − shelf − transit, SKU by SKU" />
       <Kpi label="Valid options" value={n0(S.valid_share) + '%'} note="have L, XL and M or 2XL planned" />
     </div>
-    <p className="big" style={{ marginTop: 14 }}><b>{S.store}</b> sold <b>{n0(S.sold_3m)} units</b> in Aug–Oct 2026 (about {n0(S.sold_per_day)} a day). Expected demand for the coming months is about <b>{n0(S.forecast_per_day)} a day</b> ({fcUp >= 0 ? '+' : ''}{fcUp}% on the last 3 months, from last year's winter pattern and missing-size correction).
+    <p className="big herocard"><b>{S.store}</b> sold <b>{n0(S.sold_3m)} units</b> in Aug–Oct 2026 (about {n0(S.sold_per_day)} a day). Expected demand for the coming months is about <b>{n0(S.forecast_per_day)} a day</b> ({fcUp >= 0 ? '+' : ''}{fcUp}% on the last 3 months, from last year's winter pattern and missing-size correction).
       The plan holds <b>{n0(S.planned_units)} units</b> across <b>{n0(S.options_carried)} options</b>; another {n0(S.eligible_dropped)} qualify but do not fit in 60 days of stock.</p>
     {thin && <div className="note">This store has only {S.months_observed} month(s) of sales history (first sale {S.first_sale}, used as a proxy for opening). Treat its plan as indicative.</div>}
     {S.stock_unconfirmed && <div className="note">The stock-to-store match for this store is unconfirmed, so "units required" may be off.</div>}
@@ -85,14 +85,20 @@ function StorePlan({ id, rules }) {
     <Step n="★" open={!hide.w} onToggle={() => tog('w')}>December plan in words</Step>
     {!hide.w && <>
       <p className="section-note">What {S.store} should add, group by group, to hold about 60 days of expected sales from now (December into January, including last year's winter pattern). "Add" = units to hold minus what is already on the shelf or in transit. Colours are listed with the units to add in each; the biggest need comes first.</p>
-      {words.map(w => <details key={w.i} className="how" open={w.i === 0}><summary><b>{w.gr.g}</b>: add <b>{n0(w.gr.required)}</b> units (to hold {n0(w.gr.plan)})</summary>
-        <ul style={{ margin: '6px 0 4px 18px', lineHeight: 1.7 }}>{w.rows.map(r => <li key={r.t}><b>{r.t}</b>: {r.required > 0 ? <>add <b>{n0(r.required)}</b> (to hold {n0(r.plan)}), prefer <b>{colTxt(r.cols, 4) || '–'}</b></> : <>already stocked (to hold {n0(r.plan)})</>}</li>)}{!w.rows.length && <li>Nothing planned in this group.</li>}</ul></details>)}
+      <div className="plangrid">{words.map(w => <div key={w.i} className="plancard">
+        <div className="ph"><b>{w.gr.g}</b><span>to hold {n0(w.gr.plan)}</span></div>
+        <div className="pb"><div className="pnum">{n0(w.gr.required)}</div><div className="plab">units to add</div>
+          <ul>{w.rows.map(r => <li key={r.t}><b>{r.t}</b>: {r.required > 0 ? <>add <b>{n0(r.required)}</b> (to hold {n0(r.plan)}), prefer <b>{colTxt(r.cols, 4) || '–'}</b></> : <>already stocked (to hold {n0(r.plan)})</>}</li>)}{!w.rows.length && <li>Nothing planned in this group.</li>}</ul></div></div>)}</div>
     </>}
 
     <Step n={1} open={!hide[1]} onToggle={() => tog(1)}>Where this store's units go</Step>
     {!hide[1] && <>
-    <p className="section-note">Blue is what the store sold in the last 3 months; orange is what the plan says to hold. A bigger orange bar than blue means the plan puts more here (for example winter lines). <b>Click a group</b> to go deeper.</p>
-    <Shares names={groups.map(x => x.g)} sold={groups.map(x => x.sold_share)} plan={groups.map(x => x.plan_share)} height={Math.max(220, groups.length * 62 + 70)} />
+    <p className="section-note">Blue bar: share of what the store sold in the last 3 months. Orange bar: share of what the plan holds. A longer orange bar means the plan puts more here (for example winter lines). <b>Click a group</b> to go deeper.</p>
+    <div className="tilegrid">{groups.map((x, k) => { const mx = Math.max(1, ...groups.map(y => Math.max(y.sold_share, y.plan_share))); return <div key={x.g} className={'tile' + (gi === k ? ' on' : '')} onClick={() => pickG(k)} title="Click to open this group">
+      <div className="th2"><b>{x.g}</b><span>{n1(x.sold_share)}% of sales</span></div>
+      <div className="tb2"><div className="pnum">{n0(x.required)}</div><div className="plab">units required · to hold {n0(x.plan)} · sold {n0(x.sold)}</div>
+        <div className="dual"><span>Sold</span><div className="bar"><i style={{ width: (100 * x.sold_share / mx) + '%', background: C.blue }} /></div><em>{n1(x.sold_share)}%</em></div>
+        <div className="dual"><span>Plan</span><div className="bar"><i style={{ width: (100 * x.plan_share / mx) + '%', background: C.orange }} /></div><em>{n1(x.plan_share)}%</em></div></div></div>; })}</div>
     <ContribTable columns={groupCols} rows={groups} rowKey="g" selected={g && g.g} onSelect={r => pickG(groups.indexOf(r))} defaultSort={{ key: 'sold', dir: 'desc' }}
       totals={{ g: 'Total', sold: groups.reduce((a, x) => a + x.sold, 0), plan: S.planned_units, options: S.options_carried, on_hand: S.on_hand_in_plan, required: S.required }} exportName={`${S.store}_groups`.replace(/\W+/g, '_')} maxHeight={340} />
     </>}
@@ -178,8 +184,8 @@ function Modal({ title, onClose, children }) {
     window.addEventListener('keydown', h); const prev = document.body.style.overflow; document.body.style.overflow = 'hidden';
     return () => { window.removeEventListener('keydown', h); document.body.style.overflow = prev; };
   }, [onClose]);
-  return <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(23,26,44,.45)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18 }}>
-    <div role="dialog" aria-modal="true" onClick={e => e.stopPropagation()} style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 24, width: 'min(1280px, 100%)', maxHeight: '92vh', overflow: 'auto', boxShadow: '0 24px 70px rgba(0,0,0,.55)' }}>
+  return <div className="overlay" onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(23,26,44,.45)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18 }}>
+    <div className="dialog" role="dialog" aria-modal="true" onClick={e => e.stopPropagation()} style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 24, width: 'min(1280px, 100%)', maxHeight: '92vh', overflow: 'auto', boxShadow: '0 24px 70px rgba(0,0,0,.55)' }}>
       <div style={{ position: 'sticky', top: 0, zIndex: 2, background: 'var(--surface)', borderBottom: '1px solid var(--line)', padding: '12px 20px', display: 'flex', alignItems: 'center', gap: 12 }}>
         <h2 style={{ margin: 0, flex: 1, fontSize: 18 }}>{title}</h2>
         <button className="mini" onClick={onClose} title="Close (Esc)" style={{ fontSize: 13, padding: '5px 14px' }}>Close</button></div>
@@ -200,7 +206,7 @@ function RoleCards({ cards, roles, sel, onSel, demand, known = true }) {
   return <div className="rolegrid">
     {roles.map(ro => { const c = cards[ro]; const tot = c.safe + c.risk + c.over || 1; const on = sel === ro; return (
       <div key={ro} onClick={() => onSel(on ? null : ro)} className="rolecard" style={{ borderColor: on ? RC[ro] : undefined }} title="Click to open the options and SKUs">
-        <div className="rh"><b style={{ color: RC[ro] }}>{ro.toUpperCase()}</b><span>{n0(c.options)} options</span></div>
+        <div className="rh" style={{ background: RC[ro] + '14' }}><b style={{ color: RC[ro] }}>{ro.toUpperCase()}</b><span>{n0(c.options)} options</span></div>
         <div className="rb">
           {known ? <div className="donutwrap"><Donut safe={c.safe} risk={c.risk} over={c.over} total={c.skus} /></div>
             : <div className="donutwrap" style={{ alignItems: 'center', minHeight: 180 }}><div style={{ textAlign: 'center' }}><div style={{ fontSize: 26, fontWeight: 800 }}>{n0(c.skus)}</div><div className="sub" style={{ margin: 0 }}>SKUs</div></div></div>}
